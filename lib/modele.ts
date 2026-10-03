@@ -1,3 +1,4 @@
+import { courbe } from './courbe'
 import { coutLigne, totalCout } from './couts'
 import { FORMULE } from './formule'
 import { BOUTS_PROJETS, TERMINUS } from './terminus'
@@ -18,8 +19,14 @@ import type { IdVille, Ville } from './villes'
  * les coefficients, les distances et la constante de chaque ville viennent tous de lib/formule.ts.
  */
 export const DUREE_CHANTIER: Record<ModeLigne, number> = { tram: 5, bus: 3, metro: 8, cable: 4 }
-/** Les rues ne sont pas droites : un tracé réel est plus long que la somme des segments. */
-const DETOUR: Record<ModeLigne, number> = { tram: 1.12, bus: 1.12, metro: 1.05, cable: 1 }
+/** Les rues ne sont pas droites : un tracé réel est plus long que la somme des segments. Le métro a sa propre règle. */
+const DETOUR: Record<Exclude<ModeLigne, 'metro'>, number> = { tram: 1.12, bus: 1.12, cable: 1 }
+/**
+ * Un métro réel est plus long que les segments droits entre ses stations, et d'autant plus qu'il serpente. Sur 540 paires
+ * de stations de 24 lignes des cinq réseaux, la voie d'OpenStreetMap fait en moyenne 5,2 % de plus que la ligne droite :
+ * 1,3 % pour une ligne droite, plus 4,16 fois l'allongement de la courbe qui passe par ses stations (scripts/detours.ts).
+ */
+const DETOUR_METRO = { base: 0.013, sinuosite: 4.16 }
 /** Distance en deçà de laquelle un habitant est considéré comme déjà desservi, et où se mesure la concurrence. */
 const DEJA_DESSERVI = 400
 /** Poids d'un emploi dans la mesure de la concurrence, comme dans le moteur. */
@@ -103,11 +110,24 @@ export function preparerCarreaux(
   return { cellules, index, mx, constante: FORMULE.constantes[ville.id], centre: ville.centre, ville: ville.id, terrain, existants: arrets }
 }
 
-export function longueurKm(arrets: [number, number][], mode: ModeLigne, mx: number) {
+/** La somme des segments droits d'un tracé, en mètres. */
+function longueurDroite(points: [number, number][], mx: number) {
   const metres = distance(mx)
   let m = 0
-  for (let i = 1; i < arrets.length; i += 1) m += metres(arrets[i - 1]!, arrets[i]!)
-  return (m / 1000) * DETOUR[mode]
+  for (let i = 1; i < points.length; i += 1) m += metres(points[i - 1]!, points[i]!)
+  return m
+}
+
+/**
+ * La longueur de voie d'une ligne, en km. Un métro compte ses détours selon qu'il serpente : on mesure combien la courbe
+ * qui passe par ses points (celle que dessine la carte) est plus longue que ses segments droits.
+ */
+export function longueurKm(arrets: [number, number][], mode: ModeLigne, mx: number, boucle = false) {
+  const ferme = estBoucle(boucle, arrets)
+  const droit = longueurDroite(traceFerme(arrets, ferme), mx)
+  if (mode !== 'metro') return (droit / 1000) * DETOUR[mode]
+  const allongement = droit > 0 ? Math.max(0, longueurDroite(courbe(arrets, mx, ferme), mx) / droit - 1) : 0
+  return (droit / 1000) * (1 + DETOUR_METRO.base + DETOUR_METRO.sinuosite * allongement)
 }
 
 /** Distance, en mètres, en deçà de laquelle le premier point d'un prolongement est bien la station existante. */
@@ -212,7 +232,7 @@ export function estimer(mode: ModeLigne, arrets: [number, number][], carreaux: C
   const trace = boucle ? [...arrets, arrets[0]!] : arrets
   // La première station existe déjà : celle d'une ligne existante qu'on prolonge, ou celle d'une de vos lignes qu'on continue.
   const prolonge = !boucle && ((Boolean(options.prolonge) && prolongementPossible(mode, arrets[0], carreaux)) || Boolean(options.suite))
-  const km = longueurKm(trace, mode, mx)
+  const km = longueurKm(arrets, mode, mx, boucle)
   const detail = coutLigne(mode, trace, km, mx, carreaux.ville, carreaux.terrain, {
     estStation: boucle ? [...estStation, false] : estStation,
     prolonge,
@@ -274,7 +294,8 @@ export function estimer(mode: ModeLigne, arrets: [number, number][], carreaux: C
   const variables = {
     bassin: Math.log1p(poids + FORMULE.poidsCouronne * Math.max(0, loin - poids)),
     stations: Math.log(Math.max(1, stations.length)),
-    longueur: Math.log(Math.max(0.5, km / DETOUR[mode])),
+    // Les voyageurs dépendent de la longueur à vol d'oiseau entre les stations, comme avant : le détour ne change que le prix.
+    longueur: Math.log(Math.max(0.5, longueurDroite(trace, mx) / 1000)),
     distanceCentre: Math.log1p(Math.min(...auCentre) / 1000),
     partCentre: auCentre.filter((d) => d < CENTRE).length / Math.max(1, stations.length),
     concurrence: autour > 0 ? dejaServi / autour : 0,
