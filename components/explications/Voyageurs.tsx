@@ -124,8 +124,8 @@ export function ExplicationVoyageurs({ ville }: { ville: Ville }) {
           : '.'}
       </p>
       <p className="text-[15px] leading-relaxed">
-        La longueur d’une ligne est celle de son tracé, virages compris : la courbe d’un métro, les segments d’un tram. Pour suivre une rue,
-        ajoutez des points de passage.
+        La longueur d’une ligne est celle de son tracé, virages compris : la courbe d’un métro, les segments des autres modes. Pour suivre
+        une rue, ajoutez des points de passage.
       </p>
       <Deroulant titre="Voir le détail de la formule">
         <p className="text-[14.5px] leading-relaxed">

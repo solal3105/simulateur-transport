@@ -19,8 +19,6 @@ import type { IdVille, Ville } from './villes'
  * les coefficients, les distances et la constante de chaque ville viennent tous de lib/formule.ts.
  */
 export const DUREE_CHANTIER: Record<ModeLigne, number> = { tram: 5, bus: 3, metro: 8, cable: 4 }
-/** Le bus rapide suit des rues qu'on ne dessine pas : sa voie compte 12 % de plus que ses segments. */
-const DETOUR_BUS = 1.12
 /** Distance en deçà de laquelle un habitant est considéré comme déjà desservi, et où se mesure la concurrence. */
 const DEJA_DESSERVI = 400
 /** Poids d'un emploi dans la mesure de la concurrence, comme dans le moteur. */
@@ -113,14 +111,13 @@ function longueurDroite(points: [number, number][], mx: number) {
 }
 
 /**
- * La longueur de voie d'une ligne, en km : celle de son tracé dessiné, virages compris, sans marge. Le métro suit la
- * courbe qui l'arrondit entre ses points (lib/courbe.ts), le tram ses segments, qu'on fait passer par les rues avec des
- * points de passage, et le câble va droit d'une station à l'autre.
+ * La longueur de voie d'une ligne, en km : celle de son tracé dessiné, virages compris. Le métro suit la courbe qui
+ * l'arrondit entre ses points (lib/courbe.ts) ; les autres modes suivent leurs segments, qu'on fait passer par les rues
+ * avec des points de passage.
  */
 export function longueurKm(arrets: [number, number][], mode: ModeLigne, mx: number, boucle = false) {
   const ferme = estBoucle(boucle, arrets)
-  const trace = mode === 'metro' ? courbe(arrets, mx, ferme) : traceFerme(arrets, ferme)
-  return (longueurDroite(trace, mx) / 1000) * (mode === 'bus' ? DETOUR_BUS : 1)
+  return longueurDroite(mode === 'metro' ? courbe(arrets, mx, ferme) : traceFerme(arrets, ferme), mx) / 1000
 }
 
 /** Distance, en mètres, en deçà de laquelle le premier point d'un prolongement est bien la station existante. */
