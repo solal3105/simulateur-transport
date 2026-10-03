@@ -120,6 +120,15 @@ export default function Page() {
             licence libre SIL Open Font License.
           </p>
         </Section>
+
+        <Section id="reutilisation" titre="Réutiliser le jeu">
+          <p>
+            Le code, les textes et les données du jeu, comme les catalogues de projets, les budgets et le calcul des voyageurs, sont
+            protégés. Vous ne pouvez pas les copier, les adapter à une autre ville ou les republier sans notre accord écrit. Pour le
+            demander, écrivez-nous avec le bouton en haut de cette page. Jouer, partager un lien ou citer un chiffre en donnant la
+            source reste libre.
+          </p>
+        </Section>
       </div>
     </main>
   )
