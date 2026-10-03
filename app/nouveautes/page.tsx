@@ -38,7 +38,7 @@ const VERSIONS: Version[] = [
           'Le plan de la carte est celui d’OpenStreetMap en détail : toutes les rues et leurs noms, les bâtiments quand on zoome, les parcs et l’eau. Les photos aériennes restent au choix dans « Affichage ».',
           'Les stations de vos lignes restent sur la carte une fois la ligne construite, dans le jeu comme sur le bilan : un rond sur chacune, et son nom quand on zoome. Pendant le tracé aussi, les noms n’apparaissent qu’en zoomant.',
           'Les métros que vous tracez, et ceux du catalogue, se dessinent en courbes qui passent par chaque station, au lieu de lignes brisées.',
-          'La longueur d’un métro que vous tracez compte maintenant ses détours selon qu’il serpente, comme les métros réels : 1,3 % de plus que la ligne droite entre ses stations quand il va tout droit, davantage quand il tourne beaucoup. Avant, elle comptait toujours 5 % de plus. Le prix suit, les voyageurs ne changent pas.',
+          'La longueur d’un métro ou d’un tram que vous tracez est maintenant celle de son tracé, virages compris : la courbe du métro, les segments du tram. Avant, elle ajoutait à la ligne droite 5 % pour le métro et 12 % pour le tram. Le prix suit, les voyageurs ne changent pas.',
         ],
       },
       {

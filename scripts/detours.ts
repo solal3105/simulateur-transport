@@ -1,8 +1,9 @@
 /**
  * Mesure le détour des métros et des trams réels : pour chaque paire de stations voisines, la distance le long de la
  * voie d'OpenStreetMap (public/data/<réseau>/lignes.json), comparée à la ligne droite et à la courbe que la carte dessine
- * entre les stations (lib/courbe.ts). Puis, ligne par ligne, relie le détour réel à l'allongement de cette courbe : c'est
- * la règle de longueur des métros de lib/modele.ts (DETOUR_METRO).
+ * entre les stations (lib/courbe.ts). Puis, ligne par ligne, relie le détour réel à l'allongement de cette courbe. Le jeu
+ * prend la longueur du tracé dessiné, sans marge (lib/modele.ts) : ces chiffres disent seulement combien les voies réelles
+ * s'écartent de la ligne droite (docs/couts.md).
  *
  *   node_modules/.bin/jiti scripts/detours.ts
  */

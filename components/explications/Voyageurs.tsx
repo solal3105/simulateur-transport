@@ -124,8 +124,8 @@ export function ExplicationVoyageurs({ ville }: { ville: Ville }) {
           : '.'}
       </p>
       <p className="text-[15px] leading-relaxed">
-        La longueur d’un métro compte ses détours, comme celle des métros réels : 1,3 % de plus que la ligne droite entre ses stations quand
-        il va tout droit, et davantage quand il serpente.
+        La longueur d’une ligne est celle de son tracé, virages compris : la courbe d’un métro, les segments d’un tram. Pour suivre une rue,
+        ajoutez des points de passage.
       </p>
       <Deroulant titre="Voir le détail de la formule">
         <p className="text-[14.5px] leading-relaxed">

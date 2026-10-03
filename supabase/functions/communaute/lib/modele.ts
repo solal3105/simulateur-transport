@@ -20,14 +20,8 @@ import type { IdVille, Ville } from './villes.ts'
  * les coefficients, les distances et la constante de chaque ville viennent tous de lib/formule.ts.
  */
 export const DUREE_CHANTIER: Record<ModeLigne, number> = { tram: 5, bus: 3, metro: 8, cable: 4 }
-/** Les rues ne sont pas droites : un tracé réel est plus long que la somme des segments. Le métro a sa propre règle. */
-const DETOUR: Record<Exclude<ModeLigne, 'metro'>, number> = { tram: 1.12, bus: 1.12, cable: 1 }
-/**
- * Un métro réel est plus long que les segments droits entre ses stations, et d'autant plus qu'il serpente. Sur 540 paires
- * de stations de 24 lignes des cinq réseaux, la voie d'OpenStreetMap fait en moyenne 5,2 % de plus que la ligne droite :
- * 1,3 % pour une ligne droite, plus 4,16 fois l'allongement de la courbe qui passe par ses stations (scripts/detours.ts).
- */
-const DETOUR_METRO = { base: 0.013, sinuosite: 4.16 }
+/** Le bus rapide suit des rues qu'on ne dessine pas : sa voie compte 12 % de plus que ses segments. */
+const DETOUR_BUS = 1.12
 /** Distance en deçà de laquelle un habitant est considéré comme déjà desservi, et où se mesure la concurrence. */
 const DEJA_DESSERVI = 400
 /** Poids d'un emploi dans la mesure de la concurrence, comme dans le moteur. */
@@ -120,15 +114,14 @@ function longueurDroite(points: [number, number][], mx: number) {
 }
 
 /**
- * La longueur de voie d'une ligne, en km. Un métro compte ses détours selon qu'il serpente : on mesure combien la courbe
- * qui passe par ses points (celle que dessine la carte) est plus longue que ses segments droits.
+ * La longueur de voie d'une ligne, en km : celle de son tracé dessiné, virages compris, sans marge. Le métro suit la
+ * courbe qui l'arrondit entre ses points (lib/courbe.ts), le tram ses segments, qu'on fait passer par les rues avec des
+ * points de passage, et le câble va droit d'une station à l'autre.
  */
 export function longueurKm(arrets: [number, number][], mode: ModeLigne, mx: number, boucle = false) {
   const ferme = estBoucle(boucle, arrets)
-  const droit = longueurDroite(traceFerme(arrets, ferme), mx)
-  if (mode !== 'metro') return (droit / 1000) * DETOUR[mode]
-  const allongement = droit > 0 ? Math.max(0, longueurDroite(courbe(arrets, mx, ferme), mx) / droit - 1) : 0
-  return (droit / 1000) * (1 + DETOUR_METRO.base + DETOUR_METRO.sinuosite * allongement)
+  const trace = mode === 'metro' ? courbe(arrets, mx, ferme) : traceFerme(arrets, ferme)
+  return (longueurDroite(trace, mx) / 1000) * (mode === 'bus' ? DETOUR_BUS : 1)
 }
 
 /** Distance, en mètres, en deçà de laquelle le premier point d'un prolongement est bien la station existante. */
