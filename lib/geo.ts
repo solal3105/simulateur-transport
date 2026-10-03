@@ -1,6 +1,7 @@
 import type { Feature, MultiLineString, Polygon } from 'geojson'
 
-import { metresParDegre } from './modele'
+import { courbe } from './courbe'
+import { estBoucle, metresParDegre, traceFerme } from './modele'
 
 const MY = 111320
 // Les longueurs ne servent ici qu'à comparer des morceaux de tracé : la latitude de Lyon suffit.
@@ -90,3 +91,13 @@ export function carreau(lon: number, lat: number, latitude: number): [number, nu
     [lon - dx, lat - dy],
   ]
 }
+
+/** La courbe d'un tracé à la latitude de la ville (lib/courbe.ts). */
+export const lisser = (points: [number, number][], latitude: number, boucle = false) => courbe(points, metresParDegre(latitude), boucle)
+
+/**
+ * Le dessin d'une ligne tracée : un métro s'arrondit comme une voie réelle, les autres modes suivent les rues en
+ * segments droits. Ce n'est qu'un dessin : la longueur et le prix d'une ligne se calculent toujours sur ses points.
+ */
+export const dessinLigne = (mode: string, arrets: [number, number][], latitude: number, boucle?: boolean) =>
+  mode === 'metro' ? lisser(arrets, latitude, estBoucle(boucle, arrets)) : traceFerme(arrets, boucle)

@@ -20,6 +20,24 @@ type Version = { iso: string; date: string; titre: string; texte: string; groupe
  */
 const VERSIONS: Version[] = [
   {
+    iso: '2026-10-04',
+    date: '4 octobre 2026',
+    titre: 'Plan détaillé, métros en courbe et longueur réelle des lignes',
+    texte:
+      'La carte montre toutes les rues, les métros se dessinent en courbes, les stations de vos lignes restent visibles, et la longueur d’une ligne est celle de son tracé.',
+    groupes: [
+      {
+        titre: 'Amélioré',
+        points: [
+          'Le plan de la carte est celui d’OpenStreetMap en détail : toutes les rues et leurs noms, les bâtiments quand on zoome, les parcs et l’eau. Les photos aériennes restent au choix dans « Affichage ».',
+          'Les stations de vos lignes restent sur la carte une fois la ligne construite, dans le jeu comme sur le bilan : un rond sur chacune, et son nom quand on zoome. Pendant le tracé aussi, les noms n’apparaissent qu’en zoomant.',
+          'Les métros que vous tracez, et ceux du catalogue, se dessinent en courbes qui passent par chaque station, au lieu de lignes brisées.',
+          'La longueur d’une ligne que vous tracez est maintenant celle de son tracé, virages compris : la courbe d’un métro, les segments des autres modes. Avant, elle ajoutait à la ligne droite 5 % pour le métro et 12 % pour le tram et le bus. Le prix suit, les voyageurs ne changent pas.',
+        ],
+      },
+    ],
+  },
+  {
     iso: '2026-10-03',
     date: '3 octobre 2026',
     titre: 'Deux tramways à Marseille, et plus d’écran noir',

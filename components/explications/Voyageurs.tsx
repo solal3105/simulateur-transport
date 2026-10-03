@@ -123,6 +123,10 @@ export function ExplicationVoyageurs({ ville }: { ville: Ville }) {
           ? `, et nous les majorons de ${Math.round((COEFFICIENT_RESEAU[ville.id] - 1) * 100)} % ${ville.territoire.replace(/^de /, 'dans ').replace(/^d’/, 'en ')}, où l’on construit plus cher qu’ailleurs.`
           : '.'}
       </p>
+      <p className="text-[15px] leading-relaxed">
+        La longueur d’une ligne est celle de son tracé, virages compris : la courbe d’un métro, les segments des autres modes. Pour suivre
+        une rue, ajoutez des points de passage.
+      </p>
       <Deroulant titre="Voir le détail de la formule">
         <p className="text-[14.5px] leading-relaxed">
           Nous comptons les habitants et les emplois à moins de {metres(FORMULE.rayonMetro)} d’une station de métro, et à moins de{' '}

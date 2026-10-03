@@ -1,3 +1,4 @@
+import { courbe } from './courbe'
 import { coutLigne, totalCout } from './couts'
 import { FORMULE } from './formule'
 import { BOUTS_PROJETS, TERMINUS } from './terminus'
@@ -18,8 +19,6 @@ import type { IdVille, Ville } from './villes'
  * les coefficients, les distances et la constante de chaque ville viennent tous de lib/formule.ts.
  */
 export const DUREE_CHANTIER: Record<ModeLigne, number> = { tram: 5, bus: 3, metro: 8, cable: 4 }
-/** Les rues ne sont pas droites : un tracé réel est plus long que la somme des segments. */
-const DETOUR: Record<ModeLigne, number> = { tram: 1.12, bus: 1.12, metro: 1.05, cable: 1 }
 /** Distance en deçà de laquelle un habitant est considéré comme déjà desservi, et où se mesure la concurrence. */
 const DEJA_DESSERVI = 400
 /** Poids d'un emploi dans la mesure de la concurrence, comme dans le moteur. */
@@ -103,11 +102,22 @@ export function preparerCarreaux(
   return { cellules, index, mx, constante: FORMULE.constantes[ville.id], centre: ville.centre, ville: ville.id, terrain, existants: arrets }
 }
 
-export function longueurKm(arrets: [number, number][], mode: ModeLigne, mx: number) {
+/** La somme des segments droits d'un tracé, en mètres. */
+function longueurDroite(points: [number, number][], mx: number) {
   const metres = distance(mx)
   let m = 0
-  for (let i = 1; i < arrets.length; i += 1) m += metres(arrets[i - 1]!, arrets[i]!)
-  return (m / 1000) * DETOUR[mode]
+  for (let i = 1; i < points.length; i += 1) m += metres(points[i - 1]!, points[i]!)
+  return m
+}
+
+/**
+ * La longueur de voie d'une ligne, en km : celle de son tracé dessiné, virages compris. Le métro suit la courbe qui
+ * l'arrondit entre ses points (lib/courbe.ts) ; les autres modes suivent leurs segments, qu'on fait passer par les rues
+ * avec des points de passage.
+ */
+export function longueurKm(arrets: [number, number][], mode: ModeLigne, mx: number, boucle = false) {
+  const ferme = estBoucle(boucle, arrets)
+  return longueurDroite(mode === 'metro' ? courbe(arrets, mx, ferme) : traceFerme(arrets, ferme), mx) / 1000
 }
 
 /** Distance, en mètres, en deçà de laquelle le premier point d'un prolongement est bien la station existante. */
@@ -212,7 +222,7 @@ export function estimer(mode: ModeLigne, arrets: [number, number][], carreaux: C
   const trace = boucle ? [...arrets, arrets[0]!] : arrets
   // La première station existe déjà : celle d'une ligne existante qu'on prolonge, ou celle d'une de vos lignes qu'on continue.
   const prolonge = !boucle && ((Boolean(options.prolonge) && prolongementPossible(mode, arrets[0], carreaux)) || Boolean(options.suite))
-  const km = longueurKm(trace, mode, mx)
+  const km = longueurKm(arrets, mode, mx, boucle)
   const detail = coutLigne(mode, trace, km, mx, carreaux.ville, carreaux.terrain, {
     estStation: boucle ? [...estStation, false] : estStation,
     prolonge,
@@ -274,7 +284,8 @@ export function estimer(mode: ModeLigne, arrets: [number, number][], carreaux: C
   const variables = {
     bassin: Math.log1p(poids + FORMULE.poidsCouronne * Math.max(0, loin - poids)),
     stations: Math.log(Math.max(1, stations.length)),
-    longueur: Math.log(Math.max(0.5, km / DETOUR[mode])),
+    // Les voyageurs dépendent de la longueur à vol d'oiseau entre les stations, comme avant : le détour ne change que le prix.
+    longueur: Math.log(Math.max(0.5, longueurDroite(trace, mx) / 1000)),
     distanceCentre: Math.log1p(Math.min(...auCentre) / 1000),
     partCentre: auCentre.filter((d) => d < CENTRE).length / Math.max(1, stations.length),
     concurrence: autour > 0 ? dejaServi / autour : 0,

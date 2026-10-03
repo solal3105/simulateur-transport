@@ -59,6 +59,7 @@ for (const nom of [
   'catalogue',
   'regles',
   'formule',
+  'courbe',
   'modele',
   'terminus',
   'ponts',
