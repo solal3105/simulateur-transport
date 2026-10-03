@@ -229,6 +229,7 @@ function styleDeBase(donnees: Donnees, ville: Ville): StyleSpecification {
       densite: { type: 'geojson', data: densite },
       joueur: { type: 'geojson', data: vide() },
       'joueur-arrets': { type: 'geojson', data: vide() },
+      dessin: { type: 'geojson', data: vide() },
       eclat: { type: 'geojson', data: vide() },
       brouillon: { type: 'geojson', data: vide() },
       zones: { type: 'geojson', data: vide() },
@@ -466,6 +467,21 @@ function styleDeBase(donnees: Donnees, ville: Ville): StyleSpecification {
         filter: ['get', 'chantier'],
         paint: { 'line-color': ['get', 'couleur'], 'line-width': largeur(5.5), 'line-dasharray': [0.6, 0.6] },
       },
+      // Pendant la construction d'un récapitulatif, une ligne qui apparaît se dessine d'un bout à l'autre.
+      {
+        id: 'dessin-liseré',
+        type: 'line',
+        source: 'dessin',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#fff', 'line-width': largeur(9) },
+      },
+      {
+        id: 'dessin',
+        type: 'line',
+        source: 'dessin',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': ['get', 'couleur'], 'line-width': largeur(5.5) },
+      },
       // Les stations de vos lignes, à toutes les échelles : un rond blanc cerclé de la couleur de la ligne.
       {
         id: 'joueur-arrets',
@@ -600,6 +616,30 @@ function eviterChevauchements(m: CarteMaplibre, etiquettes: Map<string, Etiquett
   }
 }
 
+/** Combien de temps met une ligne à se dessiner d'un bout à l'autre, en millisecondes. */
+const DUREE_DESSIN = 900
+
+/** Les premiers `p` (de 0 à 1) de chaque partie d'un tracé, pour le dessiner peu à peu. */
+function partiel(parties: number[][][], p: number, latitude: number): number[][][] {
+  const k = Math.cos((latitude * Math.PI) / 180)
+  return parties.map((l) => {
+    const pas = l.slice(1).map((b, i) => Math.hypot((b[0]! - l[i]![0]!) * k, b[1]! - l[i]![1]!))
+    let reste = pas.reduce((t, d) => t + d, 0) * p
+    const sortie = [l[0]!]
+    for (let i = 0; i < pas.length; i += 1) {
+      const [a, b] = [l[i]!, l[i + 1]!]
+      if (pas[i]! >= reste) {
+        const f = pas[i]! > 0 ? reste / pas[i]! : 0
+        sortie.push([a[0]! + (b[0]! - a[0]!) * f, a[1]! + (b[1]! - a[1]!) * f])
+        break
+      }
+      sortie.push(b)
+      reste -= pas[i]!
+    }
+    return sortie
+  })
+}
+
 /** Un « +30 000 » qui s'élève au-dessus d'un tracé. */
 function gainFlottant(m: CarteMaplibre, position: [number, number], texte: string) {
   // MapLibre positionne le marqueur avec transform : l'animation vit sur un élément intérieur.
@@ -619,6 +659,8 @@ export function Carte({
   anneeMax,
   partie,
   ville: villeImposee,
+  choisie,
+  surChoix,
 }: {
   marges: { top: number; right: number; bottom: number; left: number }
   /** Carte d'illustration : pas de clic sur les projets, pas d'étiquettes. */
@@ -629,6 +671,10 @@ export function Carte({
   partie?: Pick<ReturnType<typeof useJeu.getState>, 'chantiers' | 'lignes'> & { mandats?: number }
   /** La ville à montrer, si ce n'est pas celle de la partie en cours : l'accueil, un réseau reçu. */
   ville?: IdVille
+  /** Sur un récapitulatif : la ligne du joueur ou le projet mis en avant, par son identifiant. */
+  choisie?: string | null
+  /** Sur un récapitulatif : ce qu'on fait d'un clic sur une ligne ou un projet, ou à côté (null). */
+  surChoix?: (id: string | null) => void
 }) {
   const villePartie = useJeu((s) => s.ville)
   const ville = VILLES[villeImposee ?? villePartie]
@@ -641,6 +687,14 @@ export function Carte({
   const pret = useRef(false)
   const appliquerEtat = useRef<() => void>(() => {})
   const precedents = useRef<Map<string, EtatProjet> | null>(null)
+  // Les lignes qui se dessinent, leurs tracés visibles au passage précédent, et la boucle qui les anime.
+  const animes = useRef(new Map<string, { debut: number; parties: number[][][]; couleur: string }>())
+  const visiblesAvant = useRef<Set<string> | null>(null)
+  const boucleDessin = useRef<number | null>(null)
+  const surChoixRef = useRef(surChoix)
+  useEffect(() => {
+    surChoixRef.current = surChoix
+  }, [surChoix])
 
   const jeu = useJeu()
   const { brouillon, panneau, ecran, tuto, mandat } = jeu
@@ -688,17 +742,18 @@ export function Carte({
         else e = annee > fin ? 'chantier' : 'construit'
       } else if (p.requiert && !faits.has(p.requiert)) e = 'indisponible'
       if (panneau?.type === 'projet' && panneau.id === p.id) e = 'choisi'
+      if (decor && choisie === p.id) e = 'choisi'
       if (ecran === 'tuto' && tuto === 0 && p.id === catalogue.tutoriel?.projet) e = 'choisi'
       etat.set(p.trace, e)
     }
     return etat
-  }, [catalogue, chantiers, panneau, ecran, tuto, anneeMax, fin])
+  }, [catalogue, chantiers, panneau, ecran, tuto, anneeMax, fin, decor, choisie])
 
   // Les stations de vos lignes et leur nom, recalculés quand le réseau change, pas à chaque image d'un tracé : celui qu'on
   // modifie se dessine avec le tracé en cours.
   const edition = brouillon?.edition
   const stationsJoueur = useMemo(() => {
-    const points: Feature<Point, { couleur: string }>[] = []
+    const points: Feature<Point, { couleur: string; ligne: string }>[] = []
     const noms: { nom: string; pos: [number, number] }[] = []
     if (donnees) {
       const metres = distance(donnees.carreaux.mx)
@@ -714,7 +769,7 @@ export function Carte({
         const couleur = couleurLigne(l.mode, l.couleur)
         l.arrets.forEach((a, i) => {
           if (!estStation[i]) return
-          points.push({ type: 'Feature', properties: { couleur }, geometry: { type: 'Point', coordinates: a } })
+          points.push({ type: 'Feature', properties: { couleur, ligne: l.id }, geometry: { type: 'Point', coordinates: a } })
           const nom = nomsLigne[i]
           if (nom && !gares.some((g) => metres(g, a) < 40)) noms.push({ nom, pos: a })
         })
@@ -907,7 +962,17 @@ export function Carte({
         }
         return jeu.ajouterArret(p)
       }
-      if (decor) return
+      if (decor) {
+        // Sur un récapitulatif, un clic met en avant la ligne ou le projet touché, et un clic à côté l'efface.
+        const choisir = surChoixRef.current
+        if (!choisir) return
+        const touchee = m.queryRenderedFeatures(e.point, { layers: ['joueur-cible'] })[0]?.properties?.id as string | undefined
+        const projetTouche = m
+          .queryRenderedFeatures(e.point, { layers: ['projets-cible'] })
+          .map((f) => catalogue.projets.find((p) => p.trace === f.properties?.id))
+          .find((p) => p !== undefined)
+        return choisir(touchee ?? projetTouche?.id ?? null)
+      }
       const ligne = m.queryRenderedFeatures(e.point, { layers: ['joueur-cible'] })[0]?.properties?.id as string | undefined
       if (ligne && jeu.lignes.some((l) => l.id === ligne)) return jeu.ouvrir({ type: 'ligne-joueur', id: ligne })
       // Le premier tracé touché qui porte un projet : un tracé voisin ne doit pas avaler le clic. Sans tracé touché, aucun
@@ -997,7 +1062,7 @@ export function Carte({
     }
     for (const couche of ['projets-cible', 'joueur-cible']) {
       m.on('mouseenter', couche, () => {
-        if (!decor && !useJeu.getState().brouillon) m.getCanvas().style.cursor = 'pointer'
+        if ((!decor || surChoixRef.current) && !useJeu.getState().brouillon) m.getCanvas().style.cursor = 'pointer'
       })
       m.on('mouseleave', couche, () => {
         m.getCanvas().style.cursor = enTrace() ? 'crosshair' : ''
@@ -1025,6 +1090,28 @@ export function Carte({
   useEffect(() => {
     const m = carte.current
     if (!m || !donnees) return
+    // Les lignes qui se dessinent, image par image ; une ligne finie rejoint les autres.
+    const dessiner = () => {
+      boucleDessin.current = null
+      const source = m.getSource('dessin') as GeoJSONSource | undefined
+      if (!source) return
+      const maintenant = performance.now()
+      let fini = false
+      const traits: Feature<MultiLineString, { couleur: string }>[] = []
+      for (const [cle, a] of animes.current) {
+        const p = (maintenant - a.debut) / DUREE_DESSIN
+        if (p >= 1) {
+          animes.current.delete(cle)
+          fini = true
+        } else if (p > 0) {
+          const coordinates = partiel(a.parties, p, ville.latitude)
+          traits.push({ type: 'Feature', properties: { couleur: a.couleur }, geometry: { type: 'MultiLineString', coordinates } })
+        }
+      }
+      source.setData({ type: 'FeatureCollection', features: traits })
+      if (fini) appliquerEtat.current()
+      if (animes.current.size && boucleDessin.current === null) boucleDessin.current = requestAnimationFrame(dessiner)
+    }
     const appliquer = () => {
       if (!pret.current) return
       // Un projet du catalogue disparaît quand le filtre cache sa famille de lignes, avec son étiquette.
@@ -1033,22 +1120,52 @@ export function Carte({
         const choix = projet && chantiers.find((x) => x.id === projet.id)
         return Boolean(projet && modesCaches.includes(modeCarte(resoudre(projet, choix).mode)))
       }
+      const projets = donnees.projets.features
+        .filter((f) => !projetCache(f.properties.id))
+        .map((f) => {
+          const projet = catalogue.projets.find((p) => p.trace === f.properties.id)
+          const choix = projet && chantiers.find((x) => x.id === projet.id)
+          return {
+            ...f,
+            properties: {
+              ...f.properties,
+              etat: etats.get(f.properties.id) ?? 'etude',
+              couleur: projet ? couleurProjet(projet.id, choix) : '#1b1b1f',
+            },
+          }
+        })
+      const lignesVues = lignes
+        .filter((l) => anneeMax === undefined || ouverture(l.mandat, l.estimation.duree) <= anneeMax)
+        .filter((l) => !modesCaches.includes(l.mode))
+        // La ligne qu'on modifie n'apparaît qu'une fois, sous la forme de son nouveau tracé.
+        .filter((l) => l.id !== brouillon?.edition)
+
+      // Sur un récapitulatif qui se construit, ce qui apparaît se dessine d'un bout à l'autre, l'un après l'autre quand
+      // plusieurs tracés arrivent ensemble. Revenir en arrière efface ce qui n'est pas encore là.
+      const decides = projets.filter((f) => f.properties.etat === 'construit' || f.properties.etat === 'chantier')
+      const vus = new Map<string, { parties: number[][][]; couleur: string }>()
+      for (const f of decides) vus.set(`projet:${f.properties.id}`, { parties: f.geometry.coordinates, couleur: f.properties.couleur })
+      for (const l of lignesVues)
+        vus.set(`ligne:${l.id}`, {
+          parties: [dessinLigne(l.mode, l.arrets, ville.latitude, l.boucle)],
+          couleur: couleurLigne(l.mode, l.couleur),
+        })
+      if (decor && anneeMax !== undefined && !reduit() && visiblesAvant.current) {
+        let rang = 0
+        for (const [cle, trace] of vus) {
+          if (visiblesAvant.current.has(cle) || animes.current.has(cle)) continue
+          animes.current.set(cle, { ...trace, debut: performance.now() + rang * 140 })
+          rang += 1
+        }
+      }
+      for (const cle of animes.current.keys()) if (!vus.has(cle)) animes.current.delete(cle)
+      visiblesAvant.current = new Set(vus.keys())
+      if (animes.current.size && boucleDessin.current === null) boucleDessin.current = requestAnimationFrame(dessiner)
+      if (!animes.current.size) (m.getSource('dessin') as GeoJSONSource | undefined)?.setData(vide())
+
       ;(m.getSource('projets') as GeoJSONSource).setData({
         ...donnees.projets,
-        features: donnees.projets.features
-          .filter((f) => !projetCache(f.properties.id))
-          .map((f) => {
-            const projet = catalogue.projets.find((p) => p.trace === f.properties.id)
-            const choix = projet && chantiers.find((x) => x.id === projet.id)
-            return {
-              ...f,
-              properties: {
-                ...f.properties,
-                etat: etats.get(f.properties.id) ?? 'etude',
-                couleur: projet ? couleurProjet(projet.id, choix) : '#1b1b1f',
-              },
-            }
-          }),
+        features: projets.filter((f) => !animes.current.has(`projet:${f.properties.id}`)),
       })
 
       // Ce qui vient d'être décidé brille un instant, avec le gain de voyageurs.
@@ -1118,24 +1235,24 @@ export function Carte({
 
       const joueur: FeatureCollection<LineString> = {
         type: 'FeatureCollection',
-        features: lignes
-          .filter((l) => anneeMax === undefined || ouverture(l.mandat, l.estimation.duree) <= anneeMax)
-          .filter((l) => !modesCaches.includes(l.mode))
-          // La ligne qu'on modifie n'apparaît qu'une fois, sous la forme de son nouveau tracé.
-          .filter((l) => l.id !== brouillon?.edition)
+        features: lignesVues
+          .filter((l) => !animes.current.has(`ligne:${l.id}`))
           .map((l) => ({
             type: 'Feature',
             properties: {
               id: l.id,
               chantier: anneeMax === undefined && ouverture(l.mandat, l.estimation.duree) > fin,
               couleur: couleurLigne(l.mode, l.couleur),
-              choisi: !decor && panneau?.type === 'ligne-joueur' && panneau.id === l.id,
+              choisi: decor ? choisie === l.id : panneau?.type === 'ligne-joueur' && panneau.id === l.id,
             },
             geometry: { type: 'LineString', coordinates: dessinLigne(l.mode, l.arrets, ville.latitude, l.boucle) },
           })),
       }
       ;(m.getSource('joueur') as GeoJSONSource).setData(joueur)
-      ;(m.getSource('joueur-arrets') as GeoJSONSource).setData(stationsJoueur.points)
+      ;(m.getSource('joueur-arrets') as GeoJSONSource).setData({
+        ...stationsJoueur.points,
+        features: stationsJoueur.points.features.filter((f) => !animes.current.has(`ligne:${f.properties?.ligne}`)),
+      })
 
       const arrets = brouillon?.arrets ?? []
       const estStation = stationsDuTrace(arrets.length, brouillon?.passages)
@@ -1188,7 +1305,13 @@ export function Carte({
     }
     appliquerEtat.current = appliquer
     appliquer()
+    // La boucle reprend au passage suivant avec les nouvelles données : on arrête celle-ci.
+    return () => {
+      if (boucleDessin.current !== null) cancelAnimationFrame(boucleDessin.current)
+      boucleDessin.current = null
+    }
   }, [
+    choisie,
     catalogue,
     etats,
     lignes,
@@ -1263,6 +1386,27 @@ export function Carte({
   useEffect(() => {
     carte.current?.easeTo({ padding: marges, duration: 400 })
   }, [marges])
+
+  // Sur un récapitulatif, la carte va vers la ligne ou le projet mis en avant.
+  useEffect(() => {
+    const m = carte.current
+    if (!m || !decor || !choisie || !donnees) return
+    const ligne = lignes.find((l) => l.id === choisie)
+    const trace = catalogue.projets.find((p) => p.id === choisie)?.trace
+    const points = ligne
+      ? ligne.arrets
+      : (donnees.projets.features.find((f) => f.properties.id === trace)?.geometry.coordinates.flat() ?? [])
+    if (!points.length) return
+    const lons = points.map((p) => p[0]!)
+    const lats = points.map((p) => p[1]!)
+    m.fitBounds(
+      [
+        [Math.min(...lons), Math.min(...lats)],
+        [Math.max(...lons), Math.max(...lats)],
+      ],
+      { padding: marges, maxZoom: 13.5, duration: reduit() ? 0 : 900 },
+    )
+  }, [catalogue, choisie, decor, donnees, lignes, marges])
 
   return (
     <div className="absolute inset-0">

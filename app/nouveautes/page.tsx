@@ -24,8 +24,14 @@ const VERSIONS: Version[] = [
     date: '4 octobre 2026',
     titre: 'Plan détaillé, métros en courbe et longueur réelle des lignes',
     texte:
-      'La carte montre toutes les rues, les métros se dessinent en courbes, les stations de vos lignes restent visibles, et la longueur d’une ligne est celle de son tracé.',
+      'La carte montre toutes les rues, les métros se dessinent en courbes, les stations de vos lignes restent visibles, la longueur d’une ligne est celle de son tracé, et la page d’un réseau publié est refaite.',
     groupes: [
+      {
+        titre: 'Nouveau',
+        points: [
+          'La page d’un réseau publié est refaite. Sa carte se construit sous vos yeux, chaque ligne se dessinant l’année où elle ouvre, et une frise permet de revenir à n’importe quelle année. Toucher une ligne, sur la carte ou dans la liste, la montre avec son prix et ses voyageurs. Les boutons pour reprendre le réseau dans votre partie, le soutenir et le partager sont en haut de la page.',
+        ],
+      },
       {
         titre: 'Amélioré',
         points: [

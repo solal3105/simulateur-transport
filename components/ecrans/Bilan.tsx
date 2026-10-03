@@ -13,14 +13,13 @@ import { bilanMandat, leviersDu, ouvertures, resoudre, resumer, totauxCatalogue 
 import { communauteActive, compterReprise } from '@/lib/communaute'
 import { lienDePartage, type PartiePartagee } from '@/lib/lien'
 import { objectifs } from '@/lib/objectifs'
-import { dessinerPartage } from '@/lib/partage'
+import { partagerImage } from '@/lib/partage'
 import { useJeu, useVille } from '@/lib/store'
 import { adresseAccueil, adresseReseaux, ID_VILLES, MARQUE, VILLES, type Ville } from '@/lib/villes'
 
 import { useCompteur, useDefilement } from '../anim'
 import { Carte } from '../carte/Carte'
 import { useCouleursReseau } from '../couleurs'
-import { EnTetePublication, PiedPublication, type Publication } from '../communaute/EnTetePublication'
 import { Publier } from '../communaute/Publier'
 import { ListeObjectifs } from '../partie/Objectifs'
 import { ouvrirRetour } from '../partie/Retour'
@@ -35,10 +34,9 @@ const projetsSur = (nombre: number, total: number) => `${nombre} projet${nombre 
 /**
  * Le bilan de fin de partie. Avec `partage`, il montre un réseau reçu par un lien ou publié dans la
  * communauté, en lecture seule : le visiteur peut alors partir de ce réseau pour sa propre partie, le
- * comparer au sien, ou retrouver sa partie. Avec `publication`, il montre aussi son titre, son auteur
- * et de quoi le soutenir ou le signaler.
+ * comparer au sien, ou retrouver sa partie. Un réseau publié a sa propre page (components/communaute/PageReseau.tsx).
  */
-export function Bilan({ partage, quitter, publication }: { partage?: PartiePartagee; quitter?: () => void; publication?: Publication }) {
+export function Bilan({ partage, quitter }: { partage?: PartiePartagee; quitter?: () => void }) {
   const jeu = useJeu()
   // Un réseau reçu garde sa ville, même si la partie du visiteur est ailleurs.
   const ville = VILLES[partage?.ville ?? jeu.ville]
@@ -73,11 +71,7 @@ export function Bilan({ partage, quitter, publication }: { partage?: PartieParta
   const reprendre = () =>
     exigerAcces(() => {
       if (!partage) return
-      if (publication) {
-        jeu.reprendre(partage, { id: publication.id, titre: publication.titre, pseudo: publication.auteur?.pseudo ?? '' })
-        // La reprise compte pour le réseau publié ; si le serveur ne répond pas, la partie commence quand même.
-        void compterReprise(publication.id).catch(() => {})
-      } else jeu.reprendre(partage)
+      jeu.reprendre(partage)
       quitter?.()
     }, ville.id)
 
@@ -102,11 +96,7 @@ export function Bilan({ partage, quitter, publication }: { partage?: PartieParta
 
   // Le lien contient toute la partie : qui l'ouvre voit ce réseau se construire, sans compte ni serveur.
   const copierLien = async () => {
-    const url = publication
-      ? `${window.location.origin}/reseau/${publication.id}`
-      : partage
-        ? window.location.href
-        : await lienDePartage({ ville: ville.id, libre, mandats, chantiers, lignes, leviers })
+    const url = partage ? window.location.href : await lienDePartage({ ville: ville.id, libre, mandats, chantiers, lignes, leviers })
     if (navigator.share && window.innerWidth < 1024) {
       try {
         await navigator.share({ url, title: `Mon réseau de transport en ${fin}` })
@@ -131,7 +121,7 @@ export function Bilan({ partage, quitter, publication }: { partage?: PartieParta
         return trace ? [[trace, couleurProjet(c.id, c)] as [string, string]] : []
       }),
     )
-    const blob = await dessinerPartage(
+    const message = await partagerImage(
       {
         ville,
         annee: fin,
@@ -148,24 +138,9 @@ export function Bilan({ partage, quitter, publication }: { partage?: PartieParta
         adresse: window.location.host,
       },
       format,
+      `Mon réseau ${ville.reseau} en ${fin}`,
     )
-    const fichier = new File([blob], `mon-reseau-${ville.id}-${fin}-${format}.png`, { type: 'image/png' })
-    if (navigator.canShare?.({ files: [fichier] })) {
-      try {
-        await navigator.share({ files: [fichier], title: `Mon réseau ${ville.reseau} en ${fin}` })
-        setEnvoi(null)
-        return
-      } catch {
-        // Partage annulé : on propose le téléchargement.
-      }
-    }
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = fichier.name
-    a.click()
-    URL.revokeObjectURL(url)
-    setEnvoi('Image téléchargée')
+    setEnvoi(message)
   }
 
   // Le réseau se construit sous les yeux du joueur, de 2026 à la dernière ouverture.
@@ -195,22 +170,11 @@ export function Bilan({ partage, quitter, publication }: { partage?: PartieParta
     <main className="min-h-dvh bg-white lg:fixed lg:inset-0">
       <div className="relative h-[300px] lg:absolute lg:inset-y-0 lg:right-[620px] lg:left-0 lg:h-auto">
         <Carte marges={MARGES_GRAND} decor anneeMax={annee} partie={partage} ville={ville.id} />
-        {/* Le nom du site, lisible aussi sur téléphone : on arrive souvent ici depuis un lien. Sur la page d'un
-            réseau publié, il mène à l'accueil de la ville. */}
-        {publication ? (
-          <Link
-            href={adresseAccueil(ville.id)}
-            className="absolute top-4 left-4 flex items-center gap-2.5 rounded-full bg-white/95 py-1 pr-4 pl-1 shadow-flotte lg:top-7 lg:left-7"
-          >
-            <Logo taille={34} />
-            <span className="text-[14.5px] font-black lg:text-[16px]">{MARQUE}</span>
-          </Link>
-        ) : (
-          <div className="absolute top-4 left-4 flex items-center gap-2.5 rounded-full bg-white/95 py-1 pr-4 pl-1 shadow-flotte lg:top-7 lg:left-7">
-            <Logo taille={34} />
-            <span className="text-[14.5px] font-black lg:text-[16px]">{MARQUE}</span>
-          </div>
-        )}
+        {/* Le nom du site, lisible aussi sur téléphone : on arrive souvent ici depuis un lien. */}
+        <div className="absolute top-4 left-4 flex items-center gap-2.5 rounded-full bg-white/95 py-1 pr-4 pl-1 shadow-flotte lg:top-7 lg:left-7">
+          <Logo taille={34} />
+          <span className="text-[14.5px] font-black lg:text-[16px]">{MARQUE}</span>
+        </div>
         <div className="absolute right-4 bottom-10 flex flex-col items-end gap-2 lg:right-auto lg:bottom-8 lg:left-8 lg:items-start">
           <div className="rounded-2xl bg-white/90 px-4 py-2.5 shadow-flotte backdrop-blur">
             <div className="text-xs font-extrabold tracking-[0.08em] text-muet uppercase">
@@ -234,19 +198,6 @@ export function Bilan({ partage, quitter, publication }: { partage?: PartieParta
       </div>
 
       <div className="relative -mt-6 flex flex-col gap-5 rounded-t-[26px] bg-white px-5 pt-6 pb-8 lg:absolute lg:inset-y-0 lg:right-0 lg:mt-0 lg:w-[620px] lg:gap-6 lg:overflow-y-auto lg:rounded-l-[32px] lg:rounded-tr-none lg:px-12 lg:py-10 lg:shadow-[-8px_0_30px_rgb(0_0_0/0.08)]">
-        {publication ? (
-          <>
-            <Link
-              href={adresseReseaux(ville.id)}
-              className="-mt-1 flex min-h-10 items-center gap-2 self-start text-[14px] font-extrabold text-gris hover:text-encre"
-            >
-              <Icone nom="retour" taille={17} epaisseur={2.4} />
-              Les réseaux publiés pour {ville.nom}
-            </Link>
-            <EnTetePublication publication={publication} />
-          </>
-        ) : null}
-
         {libre ? (
           <span className="flex items-center gap-2 self-start rounded-full bg-encre px-3.5 py-1.5 text-[13.5px] font-extrabold text-white">
             <Icone nom="info" taille={16} epaisseur={2.8} />
@@ -262,13 +213,9 @@ export function Bilan({ partage, quitter, publication }: { partage?: PartieParta
         )}
 
         <div className="flex flex-col gap-2">
-          {publication ? (
-            <h2 className="text-[15px] font-semibold text-gris lg:text-base">Ce réseau transporte chaque jour en {fin}</h2>
-          ) : (
-            <h1 className="text-[15px] font-semibold text-gris lg:text-base">
-              {partage ? `Ce réseau, partagé avec vous, transporte chaque jour en ${fin}` : `Votre réseau en ${fin} transporte chaque jour`}
-            </h1>
-          )}
+          <h1 className="text-[15px] font-semibold text-gris lg:text-base">
+            {partage ? `Ce réseau, partagé avec vous, transporte chaque jour en ${fin}` : `Votre réseau en ${fin} transporte chaque jour`}
+          </h1>
           <div className="flex items-baseline gap-2.5">
             <span className="chiffres text-[50px] leading-none font-black tracking-[-0.04em] text-rouge lg:text-[72px]">
               +{n(voyageursAnimes)}
@@ -421,8 +368,6 @@ export function Bilan({ partage, quitter, publication }: { partage?: PartieParta
             </>
           )}
         </div>
-
-        {publication ? <PiedPublication publication={publication} ville={ville.id} /> : null}
       </div>
 
       <AnimatePresence>
@@ -438,11 +383,7 @@ export function Bilan({ partage, quitter, publication }: { partage?: PartieParta
         ) : null}
         {partage && comparer ? (
           <Comparaison
-            a={
-              publication
-                ? { titre: publication.titre, sujet: 'ce réseau', ...partage }
-                : { titre: 'Le réseau reçu', sujet: 'le réseau reçu', ...partage }
-            }
+            a={{ titre: 'Le réseau reçu', sujet: 'le réseau reçu', ...partage }}
             b={{
               titre: jeu.ecran === 'bilan' ? 'Votre réseau' : 'Votre partie en cours',
               sujet: 'votre réseau',

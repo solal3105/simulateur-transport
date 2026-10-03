@@ -4,7 +4,7 @@ import { chargerDonnees } from './donnees'
 import { n } from './format'
 import { MARQUE, type Ville } from './villes'
 
-interface Contenu {
+export interface Contenu {
   ville: Ville
   /** L'année du réseau montré : 2038, ou la fin du dernier mandat quand la partie a été continuée. */
   annee: number
@@ -177,4 +177,28 @@ export async function dessinerPartage(c: Contenu, format: 'story' | 'paysage'): 
   }
   g.fillStyle = ENCRE
   return new Promise((ok) => canvas.toBlob((b) => ok(b!), 'image/png'))
+}
+
+/**
+ * Prépare l'image d'un réseau et la remet au joueur : le partage du téléphone quand il sait envoyer un fichier, sinon un
+ * téléchargement. Rend la phrase à afficher, ou null quand le partage s'est fait sans rien à dire.
+ */
+export async function partagerImage(c: Contenu, format: 'story' | 'paysage', titre: string): Promise<string | null> {
+  const blob = await dessinerPartage(c, format)
+  const fichier = new File([blob], `mon-reseau-${c.ville.id}-${c.annee}-${format}.png`, { type: 'image/png' })
+  if (navigator.canShare?.({ files: [fichier] })) {
+    try {
+      await navigator.share({ files: [fichier], title: titre })
+      return null
+    } catch {
+      // Partage annulé : on propose le téléchargement.
+    }
+  }
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = fichier.name
+  a.click()
+  URL.revokeObjectURL(url)
+  return 'Image téléchargée'
 }
