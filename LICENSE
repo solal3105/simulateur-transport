@@ -1,69 +1,62 @@
-Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)
+Simulateur transport (tcl-2040.com)
+Copyright (c) 2026 Solal Gendrin. Tous droits réservés.
 
-Copyright (c) 2026 Simulateur Transport TCL Lyon
+Merci de l'intérêt que vous portez à ce projet. Le Simulateur transport est un projet citoyen,
+gratuit et sans publicité, sur lequel j'ai passé beaucoup de temps. Je préfère savoir où et
+comment il est réutilisé, c'est pourquoi tous les droits en restent réservés. Si vous avez une
+idée, écrivez-moi, j'en discuterai avec plaisir.
 
-Cette oeuvre est mise à disposition selon les termes de la Licence Creative Commons
-Attribution - Pas d'Utilisation Commerciale 4.0 International.
+1. Ce que couvre cette licence
 
-Pour voir une copie de cette licence, visitez:
-http://creativecommons.org/licenses/by-nc/4.0/
+Elle couvre tout ce que j'ai créé pour le jeu : le code source, les textes, les illustrations,
+l'interface et sa présentation, ainsi que les données élaborées pour lui, c'est-à-dire les
+catalogues de projets, les budgets et leviers de financement, les coûts, le modèle et la
+formule de fréquentation, les tracés et les documents de méthode. Ces données forment une base
+de données dont je suis le producteur au sens des articles L. 341-1 et suivants du Code de la
+propriété intellectuelle.
 
-ou envoyez un courrier à:
-Creative Commons, PO Box 1866, Mountain View, CA 94042, USA.
+2. Ce qui demande mon accord
 
-=======================================================================
+Cette licence ne vous concède aucun droit sur le projet. Je vous remercie donc de me demander
+mon accord écrit avant de faire l'une de ces choses, pour tout ou partie du projet, que ce soit
+dans un but commercial ou non :
 
-VOUS ÊTES LIBRE DE :
+  1. le copier, le reproduire ou le télécharger pour le conserver ;
+  2. le modifier, l'adapter, le traduire ou vous en servir pour créer autre chose, par exemple
+     une version pour un autre réseau ou une autre ville ;
+  3. le publier, le distribuer, l'héberger ou le mettre à la disposition d'autres personnes,
+     gratuitement ou non ;
+  4. extraire ou réutiliser tout ou partie importante de ses données, y compris par petites
+     extractions répétées ;
+  5. vous en servir pour entraîner, évaluer ou alimenter un système d'intelligence
+     artificielle.
 
-  Partager — copier, distribuer et communiquer le matériel par tous moyens et sous tous formats
-  Adapter — remixer, transformer et créer à partir du matériel pour votre propre ville
+Le site est ouvert à tous et son code se lit dans un navigateur, mais cela ne vaut pas
+autorisation de faire ce qui précède. Vous êtes en revanche libre de jouer, de consulter le
+site et de partager des liens vers ses pages, sans rien me demander.
 
-  L'Offrant ne peut retirer les autorisations concédées par la licence tant que vous appliquez
-  les termes de cette licence.
+3. Comment me demander
 
-SELON LES CONDITIONS SUIVANTES :
+Écrivez-moi à solal.gendrin@gmail.com en me décrivant ce que vous aimeriez faire.
 
-  Attribution — Vous devez créditer l'Oeuvre, intégrer un lien vers la licence et indiquer
-  si des modifications ont été effectuées à l'Oeuvre. Vous devez indiquer ces informations
-  par tous les moyens raisonnables, sans toutefois suggérer que l'Offrant vous soutient ou
-  soutient la façon dont vous avez utilisé son Oeuvre.
+Un accord n'est valable que si je vous le donne par écrit et de façon explicite. Il couvre
+l'usage, la durée et les personnes qu'il mentionne, et ne peut pas être cédé ni étendu à
+d'autres usages. Sans réponse de ma part, la demande n'est pas acceptée.
 
-  Pas d'Utilisation Commerciale — Vous n'êtes pas autorisé à faire un usage commercial de
-  cette Oeuvre, tout ou partie du matériel la composant.
+4. Ce qui ne m'appartient pas
 
-  Pas de restrictions complémentaires — Vous n'êtes pas autorisé à appliquer des conditions
-  légales ou des mesures techniques qui restreindraient légalement autrui à utiliser l'Oeuvre
-  dans les conditions décrites par la licence.
+Le projet s'appuie sur le travail d'autres personnes, qui reste sous sa propre licence et que
+vous pouvez réutiliser selon ses termes : les données d'OpenStreetMap (ODbL, contributeurs
+OpenStreetMap), de l'INSEE et de l'IGN (Licence Ouverte), de Wikidata (CC0), la police Figtree
+(SIL Open Font License) et les bibliothèques logicielles listées dans package.json. Les noms et
+marques des réseaux de transport cités appartiennent à leurs titulaires.
 
-NOTES :
+5. Le cadre légal
 
-  Vous n'êtes pas dans l'obligation de respecter la licence pour les éléments ou matériel
-  appartenant au domaine public ou dans le cas où l'utilisation que vous souhaitez faire
-  est couverte par une exception.
+Cette licence est régie par le droit français. Une réutilisation sans accord serait une
+contrefaçon au sens des articles L. 122-4, L. 335-2 et L. 335-3 du Code de la propriété
+intellectuelle, ou une atteinte aux droits du producteur de la base de données au sens de
+l'article L. 342-1, et pourrait donner lieu à des poursuites. J'espère n'avoir jamais à m'en
+servir, et c'est pour cela que je vous invite à m'écrire d'abord.
 
-  Aucune garantie n'est donnée. Il se peut que la licence ne vous donne pas toutes les
-  permissions nécessaires pour votre utilisation. Par exemple, certains droits comme les
-  droits moraux, le droit des données personnelles et le droit à l'image sont susceptibles
-  de limiter votre utilisation.
-
-=======================================================================
-
-ADAPTATION À D'AUTRES VILLES :
-
-Ce simulateur a été conçu pour être facilement adapté à d'autres réseaux de transport urbain.
-Vous êtes encouragé à :
-
-- Modifier les données des projets pour correspondre à votre réseau
-- Adapter les leviers de financement à votre contexte local
-- Personnaliser l'interface avec les couleurs et le branding de votre ville
-- Ajouter vos propres tracés cartographiques (GeoJSON)
-
-Lors de l'adaptation, veuillez :
-
-1. Créditer le projet original : "Basé sur le Simulateur Transport TCL Lyon"
-2. Indiquer clairement les modifications apportées
-3. Maintenir la même licence CC BY-NC 4.0 pour votre version adaptée
-4. Ne pas utiliser à des fins commerciales
-
-Pour toute question sur l'adaptation ou l'utilisation, consultez la documentation complète
-dans le fichier README.md.
+Le logiciel est fourni tel quel, sans aucune garantie.

@@ -51,4 +51,4 @@ Tout ce qui change d'un réseau à l'autre est décrit dans `lib/villes.ts` : so
 
 ## Licence
 
-CC BY-NC 4.0. Voir `LICENSE`.
+Tous droits réservés : aucune réutilisation, même partielle, sans l'accord écrit de Solal Gendrin, à demander à solal.gendrin@gmail.com. Voir `LICENSE`.

@@ -113,7 +113,7 @@ export function PageMethode({ ville: id }: { ville: IdVille }) {
           </Link>
           <p className="pt-4 text-[13px] leading-relaxed text-gris">
             La carte vient d’OpenStreetMap et de Wikidata, les habitants et les emplois de l’INSEE. Les coûts et les voyageurs sont des
-            estimations, pas des devis signés. Projet citoyen, sous licence CC BY-NC 4.0.
+            estimations, pas des devis signés. Projet citoyen, tous droits réservés.
           </p>
         </div>
       </div>

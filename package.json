@@ -2,6 +2,7 @@
   "name": "simulateur-transport-tcl",
   "version": "3.0.0",
   "private": true,
+  "license": "UNLICENSED",
   "type": "module",
   "scripts": {
     "predev": "node scripts/copier-maplibre.mjs",
