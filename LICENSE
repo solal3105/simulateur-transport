@@ -1,63 +1,68 @@
 Simulateur transport (tcl-2040.com)
 Copyright (c) 2026 Solal Gendrin. Tous droits réservés.
 
+Merci de l'intérêt que vous portez à ce projet. Le Simulateur transport est un projet citoyen,
+gratuit et sans publicité, sur lequel j'ai passé beaucoup de temps. Je préfère savoir où et
+comment il est réutilisé, c'est pourquoi tous les droits en restent réservés. Si vous avez une
+idée, écrivez-moi, j'en discuterai avec plaisir.
+
 1. Ce que couvre cette licence
 
-Le Simulateur transport est protégé par le Code de la propriété intellectuelle. Sont couverts
-l'ensemble du code source, les textes, les illustrations, l'interface et sa présentation, ainsi
-que les données élaborées pour le jeu : catalogues de projets, budgets et leviers de
-financement, coûts, modèle et formule de fréquentation, tracés, et les documents de méthode
-qui les accompagnent. Ces données forment une base de données dont Solal Gendrin est le
-producteur, protégée à ce titre par les articles L. 341-1 et suivants du même code.
+Elle couvre tout ce que j'ai créé pour le jeu : le code source, les textes, les illustrations,
+l'interface et sa présentation, ainsi que les données élaborées pour lui, c'est-à-dire les
+catalogues de projets, les budgets et leviers de financement, les coûts, le modèle et la
+formule de fréquentation, les tracés et les documents de méthode. Ces données forment une base
+de données dont je suis le producteur au sens des articles L. 341-1 et suivants du Code de la
+propriété intellectuelle.
 
-2. Ce qui est interdit sans accord
+2. Ce qui demande mon accord
 
-Aucun droit n'est concédé. Sans l'accord écrit et préalable de Solal Gendrin, il est interdit,
-pour tout ou partie du Simulateur transport, et quel que soit le but, commercial ou non :
+Cette licence ne vous concède aucun droit sur le projet. Je vous remercie donc de me demander
+mon accord écrit avant de faire l'une de ces choses, pour tout ou partie du projet, que ce soit
+dans un but commercial ou non :
 
-  1. de le copier, de le reproduire ou de le télécharger pour le conserver ;
-  2. de le modifier, de l'adapter, de le traduire ou de s'en servir pour créer une autre
-     oeuvre, notamment une version pour un autre réseau ou une autre ville ;
-  3. de le publier, de le distribuer, de l'héberger ou de le mettre à la disposition de
-     quiconque, gratuitement ou non ;
-  4. d'extraire ou de réutiliser tout ou partie substantielle de ses données, y compris par
-     des extractions répétées de parties non substantielles ;
-  5. de s'en servir pour entraîner, évaluer ou alimenter un système d'intelligence
+  1. le copier, le reproduire ou le télécharger pour le conserver ;
+  2. le modifier, l'adapter, le traduire ou vous en servir pour créer autre chose, par exemple
+     une version pour un autre réseau ou une autre ville ;
+  3. le publier, le distribuer, l'héberger ou le mettre à la disposition d'autres personnes,
+     gratuitement ou non ;
+  4. extraire ou réutiliser tout ou partie importante de ses données, y compris par petites
+     extractions répétées ;
+  5. vous en servir pour entraîner, évaluer ou alimenter un système d'intelligence
      artificielle.
 
-Le fait que le site soit accessible au public, ou que son code soit lisible dans un
-navigateur, ne donne aucun de ces droits. Le simple usage du site pour jouer, consulter et
-partager des liens vers ses pages reste libre.
+Le site est ouvert à tous et son code se lit dans un navigateur, mais cela ne vaut pas
+autorisation de faire ce qui précède. Vous êtes en revanche libre de jouer, de consulter le
+site et de partager des liens vers ses pages, sans rien me demander.
 
-3. Comment obtenir un accord
+3. Comment me demander
 
-Toute demande se fait par écrit à l'adresse : solal.gendrin@gmail.com
+Écrivez-moi à solal.gendrin@gmail.com en me décrivant ce que vous aimeriez faire.
 
-Un accord n'existe que s'il est donné par écrit et de façon explicite par Solal Gendrin. Il
-vaut seulement pour l'usage, la durée et les personnes qu'il désigne, et ne peut être ni
-cédé ni étendu. Le silence ne vaut pas accord.
+Un accord n'est valable que si je vous le donne par écrit et de façon explicite. Il couvre
+l'usage, la durée et les personnes qu'il mentionne, et ne peut pas être cédé ni étendu à
+d'autres usages. Sans réponse de ma part, la demande n'est pas acceptée.
 
-4. Ce qui n'est pas couvert
+4. Ce qui ne m'appartient pas
 
-Les éléments produits par d'autres restent sous leur propre licence, qui s'applique à eux
-seuls : les données d'OpenStreetMap (ODbL, contributeurs OpenStreetMap), de l'INSEE et de
-l'IGN (Licence Ouverte), de Wikidata (CC0), la police Figtree (SIL Open Font License), et les
-bibliothèques logicielles listées dans package.json. Les noms et marques des réseaux de
-transport cités appartiennent à leurs titulaires.
+Le projet s'appuie sur le travail d'autres personnes, qui reste sous sa propre licence et que
+vous pouvez réutiliser selon ses termes : les données d'OpenStreetMap (ODbL, contributeurs
+OpenStreetMap), de l'INSEE et de l'IGN (Licence Ouverte), de Wikidata (CC0), la police Figtree
+(SIL Open Font License) et les bibliothèques logicielles listées dans package.json. Les noms et
+marques des réseaux de transport cités appartiennent à leurs titulaires.
 
-5. Versions antérieures
+5. Les versions précédentes
 
-Jusqu'au 3 octobre 2026, ce projet était diffusé sous licence Creative Commons BY-NC 4.0.
-Les copies obtenues avant cette date sous cette licence restent régies par elle, pour ces
-seules copies. Tout ce qui a été écrit ou modifié depuis relève exclusivement de la présente
-licence.
+Jusqu'au 3 octobre 2026, ce projet était diffusé sous licence Creative Commons BY-NC 4.0. Si
+vous en avez obtenu une copie avant cette date, cette copie reste sous cette licence. Tout ce
+qui a été écrit ou modifié depuis relève de la présente licence.
 
-6. Sanctions et droit applicable
+6. Le cadre légal
 
-Toute reproduction, représentation ou réutilisation non autorisée constitue une contrefaçon
-(articles L. 122-4, L. 335-2 et L. 335-3 du Code de la propriété intellectuelle) ou une
-atteinte aux droits du producteur de la base de données (article L. 342-1 du même code), et
-peut faire l'objet de poursuites civiles et pénales. Cette licence est régie par le droit
-français.
+Cette licence est régie par le droit français. Une réutilisation sans accord serait une
+contrefaçon au sens des articles L. 122-4, L. 335-2 et L. 335-3 du Code de la propriété
+intellectuelle, ou une atteinte aux droits du producteur de la base de données au sens de
+l'article L. 342-1, et pourrait donner lieu à des poursuites. J'espère n'avoir jamais à m'en
+servir, et c'est pour cela que je vous invite à m'écrire d'abord.
 
 Le logiciel est fourni tel quel, sans aucune garantie.
