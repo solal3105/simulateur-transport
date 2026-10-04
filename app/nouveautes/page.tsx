@@ -29,6 +29,7 @@ const VERSIONS: Version[] = [
       {
         titre: 'Nouveau',
         points: [
+          'Sur la carte de Lyon, le tram-train de l’Ouest lyonnais apparaît avec ses trois lignes, vers Brignais, Sain-Bel et Lozanne, et leurs gares, comme les trains en Île-de-France. Le filtre « Trains » de l’affichage permet de le cacher.',
           'La page d’un réseau publié est refaite. Sa carte se construit sous vos yeux, chaque ligne se dessinant l’année où elle ouvre, et une frise permet de revenir à n’importe quelle année. Toucher une ligne, sur la carte ou dans la liste, la montre avec son prix et ses voyageurs. Les boutons pour reprendre le réseau dans votre partie, le soutenir et le partager sont en haut de la page.',
         ],
       },

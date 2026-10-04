@@ -111,10 +111,12 @@ function Affichage({ droite }: { droite?: number }) {
   const [ouvert, setOuvert] = useState(false)
   const boite = useRef<HTMLDivElement>(null)
   // Les trains et le RER ne s'affichent que dans les réseaux qui en ont.
-  const trains = Boolean(donnees?.reseau?.lignes.some((l) => l.mode === 'rer' || l.mode === 'train'))
+  const lignes = donnees?.reseau?.lignes ?? []
+  const rer = lignes.some((l) => l.mode === 'rer')
+  const trains = rer || lignes.some((l) => l.mode === 'train')
   const familles = [
     ...LEGENDE_MODES.filter((m) => catalogue || m.mode !== 'fluvial'),
-    ...(trains ? [{ nom: 'Trains et RER', couleur: '#5d5852', mode: 'train' as const }] : []),
+    ...(trains ? [{ nom: rer ? 'Trains et RER' : 'Trains', couleur: '#5d5852', mode: 'train' as const }] : []),
   ]
   const filtre = modesCaches.length > 0 || densite
 
