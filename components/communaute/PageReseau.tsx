@@ -9,7 +9,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { exigerAcces } from '@/lib/acces'
 import { libre as libreDuMandat } from '@/lib/budget'
 import { catalogueDe, debutMandat, horizon, mandatsJoues, PROJETS } from '@/lib/catalogue'
-import { compterReprise, profilLocal, soutenir, soutiensLocaux } from '@/lib/communaute'
 import { couleurLigne, couleurOuverture, couleurProjet } from '@/lib/couleurs'
 import { de, enLettres, n, nombreEnLettres } from '@/lib/format'
 import type { PartiePartagee } from '@/lib/lien'
@@ -25,6 +24,7 @@ import { useCouleursReseau } from '../couleurs'
 import { Comparaison } from '../ecrans/Comparaison'
 import { ListeObjectifs } from '../partie/Objectifs'
 import { Bouton, Icone, Logo } from '../ui'
+import { adresseReseau, useReprise, useSoutien } from './Gestes'
 import { PiedPublication, type Publication } from './Publication'
 
 const MARGES_ORDI = { top: 90, left: 60, right: 60, bottom: 170 }
@@ -204,10 +204,8 @@ export function PageReseau({ partie, publication }: { partie: PartiePartagee; pu
         <Gestes
           publication={publication}
           partie={partie}
-          aUnePartie={aUnePartie}
           fin={fin}
           image={{ voyageurs: resultat.voyageurs, equilibre: resultat.equilibre, projetsRetenus, avecTrace: avecTrace.length }}
-          quitter={() => router.push(adresseAccueil(ville.id))}
         />
 
         <section aria-labelledby="score" className="flex flex-col gap-2">
@@ -454,52 +452,25 @@ type ChiffresImage = { voyageurs: number; equilibre: boolean; projetsRetenus: nu
 function Gestes({
   publication,
   partie,
-  aUnePartie,
   fin,
   image,
-  quitter,
 }: {
   publication: Publication
   partie: PartiePartagee
-  aUnePartie: boolean
   fin: number
   image: ChiffresImage
-  quitter: () => void
 }) {
-  const jeu = useJeu()
   const ville = VILLES[partie.ville]
-  const [soutiens, setSoutiens] = useState(publication.soutiens)
   // Ce que ce navigateur sait du réseau : la page ne s'affiche qu'une fois le réseau lu, dans le navigateur.
-  const [soutenu, setSoutenu] = useState(() => soutiensLocaux().has(publication.id))
-  const estAuteur = profilLocal()?.id === publication.auteur?.id
-  const [envoi, setEnvoi] = useState(false)
+  const soutien = useSoutien(publication.id, publication.soutiens, publication.auteur?.id)
+  const reprise = useReprise({ id: publication.id, titre: publication.titre, pseudo: publication.auteur?.pseudo ?? '' }, () =>
+    Promise.resolve(partie),
+  )
   const [message, setMessage] = useState<string | null>(null)
-  const [confirmer, setConfirmer] = useState(false)
   const [partageOuvert, setPartageOuvert] = useState(false)
+  const avis = message ?? soutien.erreur ?? reprise.erreur
 
-  const basculer = async () => {
-    setEnvoi(true)
-    setMessage(null)
-    try {
-      const r = await soutenir(publication.id, !soutenu)
-      setSoutiens(r.soutiens)
-      setSoutenu(r.soutenu)
-    } catch (e) {
-      setMessage(e instanceof Error ? e.message : 'Le soutien n’a pas été enregistré. Réessayez dans un instant.')
-    } finally {
-      setEnvoi(false)
-    }
-  }
-
-  const reprendre = () =>
-    exigerAcces(() => {
-      jeu.reprendre(partie, { id: publication.id, titre: publication.titre, pseudo: publication.auteur?.pseudo ?? '' })
-      // La reprise compte pour le réseau publié ; si le serveur ne répond pas, la partie commence quand même.
-      void compterReprise(publication.id).catch(() => {})
-      quitter()
-    }, ville.id)
-
-  const adresse = () => `${window.location.origin}/reseau/${publication.id}`
+  const adresse = () => adresseReseau(publication.id)
   const copier = async () => {
     try {
       await navigator.clipboard.writeText(adresse())
@@ -556,16 +527,16 @@ function Gestes({
   return (
     <>
       <div className="flex flex-col gap-2.5">
-        {confirmer ? (
+        {reprise.confirmer ? (
           <div role="group" aria-labelledby="remplacer" className="flex flex-col gap-3 rounded-2xl bg-sable p-4">
             <p id="remplacer" className="text-[14.5px] leading-relaxed">
               Votre partie en cours sera remplacée par ce réseau, et vous ne pourrez pas la récupérer.
             </p>
             <div className="grid gap-2 sm:grid-cols-2">
-              <Bouton genre="rouge" onClick={reprendre}>
+              <Bouton genre="rouge" onClick={reprise.remplacer}>
                 Remplacer ma partie
               </Bouton>
-              <Bouton genre="contour" onClick={() => setConfirmer(false)}>
+              <Bouton genre="contour" onClick={reprise.garder}>
                 Garder ma partie
               </Bouton>
             </div>
@@ -574,41 +545,43 @@ function Gestes({
           <>
             <button
               type="button"
-              onClick={() => (aUnePartie ? setConfirmer(true) : reprendre())}
-              className="flex min-h-14 items-center justify-between gap-3 rounded-full bg-rouge pr-5 pl-6 text-[16px] font-extrabold text-white hover:bg-rouge-fonce"
+              disabled={reprise.chargement}
+              onClick={reprise.demander}
+              className="flex min-h-14 items-center justify-between gap-3 rounded-full bg-rouge pr-5 pl-6 text-[16px] font-extrabold text-white hover:bg-rouge-fonce disabled:opacity-60"
             >
               Reprendre ce réseau pour ma partie
               <Icone nom="fleche" taille={19} epaisseur={2.3} />
             </button>
             <div className="grid grid-cols-2 gap-2">
-              {estAuteur ? (
+              {soutien.estAuteur ? (
                 <span className="chiffres flex min-h-12 items-center justify-center gap-2 rounded-full bg-sable px-4 text-[14.5px] font-extrabold">
                   <Icone nom="valider" taille={17} epaisseur={2.6} />
-                  {n(soutiens)} soutien{soutiens > 1 ? 's' : ''}
+                  {n(soutien.soutiens)} soutien{soutien.soutiens > 1 ? 's' : ''}
                 </span>
               ) : (
                 <button
                   type="button"
-                  aria-pressed={soutenu}
-                  disabled={envoi}
-                  onClick={() => void basculer()}
+                  aria-pressed={soutien.soutenu}
+                  onClick={() => void soutien.basculer()}
                   className={clsx(
-                    'flex min-h-12 items-center justify-center gap-2 rounded-full px-4 text-[14.5px] font-extrabold transition-colors disabled:opacity-60',
-                    soutenu
+                    'flex min-h-12 items-center justify-center gap-2 rounded-full px-4 text-[14.5px] font-extrabold transition-colors',
+                    soutien.soutenu
                       ? 'bg-rouge-pale text-rouge-fonce'
                       : 'bg-white text-encre shadow-[inset_0_0_0_1.5px_var(--color-trait)] hover:shadow-[inset_0_0_0_1.5px_var(--color-muet)]',
                   )}
                 >
                   <motion.span
-                    key={String(soutenu)}
-                    initial={{ scale: soutenu ? 0.4 : 1 }}
+                    key={String(soutien.soutenu)}
+                    initial={{ scale: soutien.soutenu ? 0.4 : 1 }}
                     animate={{ scale: 1 }}
                     transition={{ type: 'spring', stiffness: 500, damping: 18 }}
                   >
                     <Icone nom="valider" taille={17} epaisseur={2.8} />
                   </motion.span>
-                  {soutenu ? 'Soutenu' : 'Soutenir'}
-                  {soutiens > 0 ? <span className="chiffres rounded-full bg-black/7 px-2 py-0.5 text-[13px]">{n(soutiens)}</span> : null}
+                  {soutien.soutenu ? 'Soutenu' : 'Soutenir'}
+                  {soutien.soutiens > 0 ? (
+                    <span className="chiffres rounded-full bg-black/7 px-2 py-0.5 text-[13px]">{n(soutien.soutiens)}</span>
+                  ) : null}
                 </button>
               )}
               <div className="relative">
@@ -664,7 +637,7 @@ function Gestes({
           </>
         )}
         <p aria-live="polite" className="text-[13.5px] font-semibold text-gris empty:hidden">
-          {message ?? ''}
+          {avis ?? ''}
         </p>
       </div>
     </>

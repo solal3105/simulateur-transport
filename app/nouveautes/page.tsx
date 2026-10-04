@@ -24,7 +24,7 @@ const VERSIONS: Version[] = [
     date: '4 octobre 2026',
     titre: 'Plan détaillé, métros en courbe et longueur réelle des lignes',
     texte:
-      'La carte montre toutes les rues, les métros se dessinent en courbes, les stations de vos lignes restent visibles, la longueur d’une ligne est celle de son tracé, et la page d’un réseau publié est refaite.',
+      'La carte montre toutes les rues, les métros se dessinent en courbes, les stations de vos lignes restent visibles, la longueur d’une ligne est celle de son tracé, et les pages des réseaux publiés sont refaites.',
     groupes: [
       {
         titre: 'Nouveau',
@@ -36,6 +36,7 @@ const VERSIONS: Version[] = [
       {
         titre: 'Amélioré',
         points: [
+          'La page des réseaux publiés montre chaque réseau sur le plan OpenStreetMap, dans les couleurs choisies par son auteur, avec ses stations. Chaque vignette a ses boutons pour soutenir le réseau, le reprendre dans votre partie ou partager son lien, sans passer par sa page.',
           'Le plan de la carte est celui d’OpenStreetMap en détail : toutes les rues et leurs noms, les bâtiments quand on zoome, les parcs et l’eau. Les photos aériennes restent au choix dans « Affichage ».',
           'Les stations de vos lignes restent sur la carte une fois la ligne construite, dans le jeu comme sur le bilan : un rond sur chacune, et son nom quand on zoome. Pendant le tracé aussi, les noms n’apparaissent qu’en zoomant.',
           'Les métros que vous tracez, et ceux du catalogue, se dessinent en courbes qui passent par chaque station, au lieu de lignes brisées.',
