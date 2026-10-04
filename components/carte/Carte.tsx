@@ -20,13 +20,14 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { CATALOGUES, debutMandat, horizon, mots } from '@/lib/catalogue'
 import { couleurLigne, couleurProjet, modeCarte } from '@/lib/couleurs'
+import { COULEURS_ACTUEL, couchesReseauActuel, largeurZoom, RANG_MODE } from '@/lib/dessin-actuel'
 import { adresseDonnees, useDonnees, type Donnees } from '@/lib/donnees'
 import { n } from '@/lib/format'
 import { FORMULE } from '@/lib/formule'
 import { carreau, cercle, dessinLigne, milieu, pointsLeLong } from '@/lib/geo'
 import { distance, estBoucle, rayonBassin, stationsDuTrace } from '@/lib/modele'
 import { nomDuDepart } from '@/lib/prolongements'
-import { direLignes, direOuvertures, nommerTrace, type ModeExistant } from '@/lib/reseau'
+import { direLignes, direOuvertures, nommerTrace } from '@/lib/reseau'
 import { ouverture, ouvertureProjet, resoudre } from '@/lib/regles'
 import { useJeu } from '@/lib/store'
 import { BOUTS_PROJETS } from '@/lib/terminus'
@@ -44,11 +45,8 @@ if (typeof window !== 'undefined') setWorkerUrl('/maplibre/maplibre-gl-worker.mj
 const COULEURS = {
   encre: '#1b1b1f',
   limite: '#b9b1a5',
-  // Chaque ligne du réseau actuel a sa couleur. Le gris reste pour les voies qu'aucune ligne en service n'emprunte
-  // encore, comme celles des lignes en chantier, et pour une ligne dont on ne connaît pas la couleur.
-  tram: '#9a9288',
-  metroActuel: '#5d5852',
-  gare: '#3f3a35',
+  // Le réseau actuel se dessine comme sur les aperçus et les images à partager (lib/dessin-actuel.ts).
+  ...COULEURS_ACTUEL,
 }
 
 /** En deçà de ce zoom, les noms de quartiers restent cachés. */
@@ -57,9 +55,6 @@ const ZOOM_QUARTIERS = 13
 const ZOOM_GARES = 12
 /** En deçà de ce zoom, les lignes existantes ne portent pas leur nom, pour laisser la vue d'ensemble lisible. */
 const ZOOM_NOMS_LIGNES = 10.5
-
-/** L'ordre de dessin des lignes existantes, du train régional au métro, qui passe dessus. */
-const RANG_MODE: Record<ModeExistant, number> = { train: 0, rer: 1, bus: 2, tram: 2, cable: 3, metro: 4 }
 
 type EtatProjet = 'etude' | 'construit' | 'chantier' | 'choisi' | 'indisponible'
 
@@ -92,20 +87,7 @@ function poserProches(m: CarteMaplibre, reperes: { pos: [number, number]; marker
   m.on('moveend', actualiser)
 }
 
-const largeur = (base: number) =>
-  ['interpolate', ['exponential', 1.5], ['zoom'], 10, base * 0.6, 13, base * 1.4, 15, base * 3] as unknown as number
-
-/** Une largeur par mode pour les lignes existantes ; comme ailleurs, le zoom reste l'expression la plus externe. */
-const largeurMode = (base: Record<ModeExistant, number>) =>
-  [
-    'interpolate',
-    ['exponential', 1.5],
-    ['zoom'],
-    ...[10, 13, 15].flatMap((z, i) => {
-      const k = [0.6, 1.4, 3][i]!
-      return [z, ['match', ['get', 'mode'], ...Object.entries(base).flatMap(([mode, b]) => [mode, b * k]), base.tram * k]]
-    }),
-  ] as unknown as number
+const largeur = largeurZoom
 
 /** Les pastilles des lignes existantes, espacées d'autant plus qu'on voit loin. */
 const nomsLignes = {
@@ -267,106 +249,7 @@ function styleDeBase(donnees: Donnees, ville: Ville): StyleSpecification {
           'fill-opacity': ['interpolate', ['linear'], ['get', 'poids'], d1, 0.06, d2, 0.18, d3, 0.34, d4, 0.55],
         },
       },
-      // Les voies de métro et de tram du fond de carte, en gris et plus fines que les lignes en couleur qui les
-      // recouvrent : on ne les voit que là où aucune ligne en service ne passe encore, sur les lignes en chantier.
-      {
-        id: 'tram-bord',
-        type: 'line',
-        source: 'fond',
-        filter: genre('tram'),
-        layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': '#fff', 'line-width': largeur(3.4) },
-      },
-      {
-        id: 'tram-actuel',
-        type: 'line',
-        source: 'fond',
-        filter: genre('tram'),
-        layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': COULEURS.tram, 'line-width': largeur(1.6) },
-      },
-      {
-        id: 'metro-bord',
-        type: 'line',
-        source: 'fond',
-        filter: genre('metro'),
-        layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': '#fff', 'line-width': largeur(5) },
-      },
-      {
-        id: 'metro-actuel',
-        type: 'line',
-        source: 'fond',
-        filter: genre('metro'),
-        layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': COULEURS.metroActuel, 'line-width': largeur(2.6) },
-      },
-      // Les lignes en service, chacune dans sa couleur, cerclées de blanc ; le métro passe sur le tram et les trains.
-      {
-        id: 'lignes-bord',
-        type: 'line',
-        source: 'lignes',
-        filter: ['get', 'dessinee'],
-        layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'rang'] },
-        paint: { 'line-color': '#fff', 'line-width': largeurMode({ metro: 7, rer: 6.2, tram: 4.6, bus: 4.6, cable: 4.6, train: 3.8 }) },
-      },
-      {
-        id: 'lignes-actuelles',
-        type: 'line',
-        source: 'lignes',
-        filter: ['get', 'dessinee'],
-        layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'rang'] },
-        paint: {
-          'line-color': ['get', 'couleur'],
-          'line-width': largeurMode({ metro: 3.4, rer: 3, tram: 2.2, bus: 2.2, cable: 2.2, train: 1.8 }),
-        },
-      },
-      {
-        id: 'stations',
-        type: 'circle',
-        source: 'stations',
-        filter: ['!=', ['get', 'gare'], true],
-        minzoom: 10.5,
-        paint: {
-          'circle-radius': [
-            'interpolate',
-            ['linear'],
-            ['zoom'],
-            10.5,
-            ['case', ['get', 'grande'], 2.4, 1.6],
-            14,
-            ['case', ['get', 'grande'], 5.5, 4],
-          ],
-          'circle-color': '#fff',
-          'circle-stroke-color': ['case', ['get', 'grande'], COULEURS.metroActuel, COULEURS.tram],
-          'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 10.5, 1.2, 14, 2],
-        },
-      },
-      // Les gares, visibles dès la vue d'ensemble pour qu'on s'y repère : un rond cerclé de noir, pointé au centre.
-      {
-        id: 'gares',
-        type: 'circle',
-        source: 'stations',
-        filter: ['==', ['get', 'gare'], true],
-        minzoom: 9,
-        paint: {
-          'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 3.2, 12, 5.2, 15, 8],
-          'circle-color': '#fff',
-          'circle-stroke-color': COULEURS.gare,
-          'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 9, 1.5, 12, 2.2, 15, 3],
-        },
-      },
-      {
-        id: 'gares-centre',
-        type: 'circle',
-        source: 'stations',
-        filter: ['==', ['get', 'gare'], true],
-        minzoom: 9,
-        paint: {
-          'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 1.1, 12, 1.9, 15, 3],
-          'circle-color': COULEURS.gare,
-        },
-      },
+      ...couchesReseauActuel(),
       // Le nom de chaque ligne, répété le long de son tracé. La carte n'en garde que ce qui tient sans se chevaucher,
       // le métro d'abord, et ceux des trains Transilien n'apparaissent qu'en zoomant ; les pastilles sont dessinées
       // à la demande (voir pastilles.ts).

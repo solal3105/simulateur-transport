@@ -120,6 +120,10 @@ export default function Page() {
             l’IGN, les habitants et les emplois de l’INSEE. La police est Figtree, sous licence libre SIL Open Font License.
           </p>
           <p>
+            Les vidéos de réseau sont fabriquées dans votre navigateur avec Mediabunny, sous licence libre Mozilla Public License 2.0, dont
+            le code source est publié sur github.com/Vanilagy/mediabunny.
+          </p>
+          <p>
             Pour afficher le plan, votre navigateur le demande à OpenFreeMap, et les photographies aériennes à l’IGN quand vous les
             choisissez : comme tout service en ligne, ils reçoivent l’adresse de votre connexion.
           </p>

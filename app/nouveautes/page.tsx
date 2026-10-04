@@ -21,14 +21,23 @@ const VERSIONS: Version[] = [
   {
     iso: '2026-10-05',
     date: '5 octobre 2026',
-    titre: 'Le jeu s’appelle Prochaine ligne',
-    texte: 'Le Simulateur transport s’appelle maintenant Prochaine ligne et a un nouveau logo, le même pour les cinq réseaux.',
+    titre: 'Le jeu s’appelle Prochaine ligne, et votre réseau a sa vidéo',
+    texte:
+      'Le Simulateur transport s’appelle maintenant Prochaine ligne et a un nouveau logo. Vous pouvez aussi télécharger la vidéo de votre réseau qui se construit, et toutes les images de réseau montrent le plan OpenStreetMap avec le réseau actuel.',
     groupes: [
       {
         titre: 'Nouveau',
         points: [
-          'Le jeu porte le même nom à Lyon, à Toulouse, à Aix-Marseille, à Nice et en Île-de-France. Son logo montre une nouvelle ligne qui croise une ligne existante à une station, dans la couleur du réseau où vous jouez.',
-          'Vos parties, vos réseaux publiés et les liens que vous avez déjà partagés ne changent pas.',
+          'Le jeu porte le même nom à Lyon, à Toulouse, à Aix-Marseille, à Nice et en Île-de-France. Son logo montre une nouvelle ligne qui croise une ligne existante à une station, dans la couleur du réseau où vous jouez. Vos parties, vos réseaux publiés et les liens que vous avez déjà partagés ne changent pas.',
+          'Depuis le bilan de votre partie et depuis la page d’un réseau publié, « Télécharger la vidéo » prépare une vidéo d’une dizaine de secondes : le réseau se construit année par année sur le plan, pendant que le compteur des voyageurs monte. Elle est au format story sur un téléphone, en paysage sur un ordinateur, et se publie telle quelle sur les réseaux sociaux.',
+        ],
+      },
+      {
+        titre: 'Amélioré',
+        points: [
+          'L’image à télécharger montre maintenant votre réseau sur le plan OpenStreetMap, avec le réseau actuel dessiné comme dans le jeu et le nom des communes.',
+          'L’image qui accompagne un lien partagé sur les réseaux sociaux ou dans une messagerie montre elle aussi le plan et le réseau actuel, pour un réseau publié comme pour l’accueil de chaque réseau.',
+          'Sur la page des réseaux publiés, chaque aperçu montre aussi le réseau actuel, sous les lignes du joueur.',
         ],
       },
     ],
