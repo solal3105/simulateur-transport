@@ -1,11 +1,11 @@
 /**
  * Les lignes de métro, de tram et de téléphérique du réseau actuel, une par une, avec leurs stations dans
  * l'ordre, tirées des relations « route » d'OpenStreetMap ; en Île-de-France, aussi les RER et les trains
- * Transilien, avec le tracé de leurs voies. S'y ajoutent les lignes en chantier que la carte dessine déjà
- * comme existantes, parce qu'elles ouvrent avant celles du joueur (la ligne C à Toulouse, le Grand Paris
- * Express) : leurs gares viennent de data/<ville>/stations-futures.json. Et les bus à haut niveau de service, comme
- * le TVM, les Linéo ou les TramBus : ceux que leur réseau présente ainsi et ceux qui roulent surtout sur des voies
- * réservées (voir BHNS_OFFICIELS et lignesEnSitePropre).
+ * Transilien, et à Lyon le tram-train de l'Ouest lyonnais, avec le tracé de leurs voies. S'y ajoutent les lignes
+ * en chantier que la carte dessine déjà comme existantes, parce qu'elles ouvrent avant celles du joueur (la ligne C
+ * à Toulouse, le Grand Paris Express) : leurs gares viennent de data/<ville>/stations-futures.json. Et les bus à haut
+ * niveau de service, comme le TVM, les Linéo ou les TramBus : ceux que leur réseau présente ainsi et ceux qui roulent
+ * surtout sur des voies réservées (voir BHNS_OFFICIELS et lignesEnSitePropre).
  *
  * Le fichier sert à montrer les stations du réseau et le nom de chaque ligne, à accrocher une nouvelle station
  * sur une correspondance et à prolonger une ligne depuis son terminus. Il ne touche pas aux données du modèle
@@ -149,13 +149,19 @@ function reference(tags) {
   return /^\p{L}{4,}$/u.test(brute) ? brute.charAt(0).toUpperCase() + brute.slice(1) : brute
 }
 
-/** Ce qui n'est pas une ligne régulière ouverte à tous : tramways touristiques, projets, lignes fermées, trains régionaux. */
+/** Un train régional, exploité par la SNCF pour la région. */
+const estTer = (t) => /^TER\s?\d/i.test(t.ref ?? '') || /\bTER\b|SNCF Voyageurs/i.test(`${t.network ?? ''} ${t.operator ?? ''}`)
+
+/**
+ * Ce qui n'est pas une ligne régulière de tram, de métro ou de téléphérique ouverte à tous : tramways touristiques,
+ * projets, lignes fermées, navettes des soirs d'événement, et trains régionaux sur voies de tram-train, montrés à part
+ * comme des trains (construireTramTrains).
+ */
 function horsReseau(t) {
   if (/touristique|historique|museum|disused|proposed|construction/i.test(`${t.name ?? ''} ${t.state ?? ''} ${t.service ?? ''}`))
     return true
   if (t.route === 'aerialway' && !/gondola|cable_car/.test(t.aerialway ?? 'gondola')) return true
-  // Les trains régionaux sur voies de tram-train et les navettes des soirs d'événement.
-  if (/^(TER|TN)\s?\d/i.test(t.ref ?? '') || /\bTER\b|SNCF Voyageurs/i.test(`${t.network ?? ''} ${t.operator ?? ''}`)) return true
+  if (/^TN\s?\d/i.test(t.ref ?? '') || estTer(t)) return true
   // La navette LISA de l'aéroport Charles-de-Gaulle circule derrière les contrôles de sûreté.
   if (/^LISA$/i.test(t.name ?? '')) return true
   return false
@@ -375,6 +381,156 @@ function terminusDesVoies(branches, traits) {
   return [...noms]
 }
 
+/**
+ * Les trains régionaux qui roulent sur des voies de tram-train, comme le tram-train de l'Ouest lyonnais vers Brignais,
+ * Sain-Bel et Lozanne. OpenStreetMap les range parmi les tramways (route=light_rail), mais ce sont des TER : la carte
+ * les montre comme les trains franciliens, et le joueur ne les prolonge pas. Leurs relations listent mal les arrêts
+ * (rôles absents ou propres à un sens, arrêts en double) : on prend tous les arrêts nommés de la relation, et on les
+ * range dans l'ordre où on les rencontre en suivant ses voies d'un terminus à l'autre.
+ */
+function construireTramTrains(brut) {
+  const noeuds = new Map(brut.elements.filter((e) => e.type === 'node').map((e) => [e.id, e]))
+  const groupes = new Map()
+  for (const r of brut.elements.filter((e) => e.type === 'relation' && e.tags?.route === 'light_rail' && estTer(e.tags))) {
+    const t = r.tags
+    const ref = (t.ref ?? '').trim()
+    if (!ref) continue
+    const groupe = groupes.get(ref) ?? { ref, couleur: null, listes: [], voies: new Map() }
+    const voies = r.members
+      .filter((m) => m.type === 'way' && m.geometry?.length > 1 && !/^platform/.test(m.role))
+      .map((m) => [m.ref, m.geometry.map((g) => [arrondi(g.lon), arrondi(g.lat)])])
+    for (const [id, v] of voies) groupe.voies.set(id, v)
+    // Les arrêts nommés de la relation, un par nom, à la position d'arrêt d'un train plutôt qu'au bâtiment de la gare.
+    const arrets = new Map()
+    for (const m of r.members) {
+      const n = m.type === 'node' ? noeuds.get(m.ref) : null
+      const nt = n?.tags ?? {}
+      if (!n || !nt.name) continue
+      if (!/stop|station/.test(m.role) && nt.public_transport !== 'stop_position' && !/^(stop|station|halt)$/.test(nt.railway ?? ''))
+        continue
+      const nom = nomStation(nt.name)
+      const deja = arrets.get(cleNom(nom))
+      if (!deja || (nt.public_transport === 'stop_position' && !deja.position))
+        arrets.set(cleNom(nom), { nom, pos: [arrondi(n.lon), arrondi(n.lat)], position: nt.public_transport === 'stop_position' })
+    }
+    const stations = rangerLeLongDesVoies(
+      [...arrets.values()].map(({ nom, pos }) => ({ nom, pos })),
+      voies.map(([, v]) => v),
+    )
+    if (stations.length >= 2) groupe.listes.push(stations)
+    if (!groupe.couleur && /^#[0-9a-f]{6}$/i.test(t.colour ?? '')) groupe.couleur = t.colour.toLowerCase()
+    groupes.set(ref, groupe)
+  }
+  return [...groupes.values()]
+    .filter((g) => g.listes.length)
+    .map((g) => ({
+      id: `train-${g.ref.replace(/\s+/g, '-')}`,
+      mode: 'train',
+      ref: g.ref,
+      nom: `Tram-train ${g.ref}`,
+      couleur: g.couleur,
+      branches: branchesDistinctes(g.listes),
+      trace: enchainer([...g.voies.values()]).map((c) => simplifier(c, 0.00012)),
+    }))
+}
+
+/** Les plus courtes distances, le long des voies, d'un point à tous les autres. */
+function distancesDepuis(voisins, depart) {
+  const d = voisins.map(() => Infinity)
+  const fait = voisins.map(() => false)
+  d[depart] = 0
+  for (;;) {
+    let i = -1
+    for (let k = 0; k < d.length; k += 1) if (!fait[k] && d[k] < Infinity && (i < 0 || d[k] < d[i])) i = k
+    if (i < 0) return d
+    fait[i] = true
+    for (const [j, longueur] of voisins[i]) if (d[i] + longueur < d[j]) d[j] = d[i] + longueur
+  }
+}
+
+/**
+ * Range des arrêts dans l'ordre où on les rencontre en suivant des voies, d'un terminus à l'autre : par leur distance,
+ * le long des voies, au terminus le plus éloigné. Les voies d'une relation se touchent par leurs points communs ; le
+ * bout d'une voie qui ne touche aucune autre (une voie listée sans l'aiguillage qui la relie, un trou dans la relation)
+ * est relié en ligne droite au point le plus proche d'un autre morceau. Un arrêt à plus de 300 m des voies est écarté.
+ */
+function rangerLeLongDesVoies(arrets, voies) {
+  if (!arrets.length) return []
+  const kx = 111320 * Math.cos((arrets[0].pos[1] * Math.PI) / 180)
+  const metres = (a, b) => Math.hypot((a[0] - b[0]) * kx, (a[1] - b[1]) * 111320)
+  const rangs = new Map()
+  const points = []
+  const voisins = []
+  const point = (p) => {
+    const cle = `${p[0]},${p[1]}`
+    if (!rangs.has(cle)) {
+      rangs.set(cle, points.length)
+      points.push(p)
+      voisins.push([])
+    }
+    return rangs.get(cle)
+  }
+  const relier = (i, j) => {
+    const longueur = metres(points[i], points[j])
+    voisins[i].push([j, longueur])
+    voisins[j].push([i, longueur])
+  }
+  for (const v of voies) for (let k = 1; k < v.length; k += 1) relier(point(v[k - 1]), point(v[k]))
+  // Les morceaux de voies qui se touchent.
+  const morceaux = () => {
+    const morceau = points.map(() => -1)
+    let n = 0
+    for (let i = 0; i < points.length; i += 1) {
+      if (morceau[i] >= 0) continue
+      const pile = [i]
+      morceau[i] = n
+      while (pile.length) for (const [j] of voisins[pile.pop()]) if (morceau[j] < 0) (pile.push(j), (morceau[j] = n))
+      n += 1
+    }
+    return { morceau, n }
+  }
+  const avant = morceaux().morceau
+  const plusProche = (i, accepte) => {
+    let [j, e] = [-1, Infinity]
+    for (let k = 0; k < points.length; k += 1) {
+      if (!accepte(k)) continue
+      const x = metres(points[i], points[k])
+      if (x < e) [j, e] = [k, x]
+    }
+    return j
+  }
+  const bouts = points.map((_, i) => i).filter((i) => voisins[i].length === 1)
+  for (const i of bouts) {
+    const j = plusProche(i, (k) => avant[k] !== avant[i])
+    if (j >= 0) relier(i, j)
+  }
+  // S'il reste des morceaux à part, le plus proche du premier lui est relié, jusqu'à n'en avoir plus qu'un.
+  for (let { morceau, n } = morceaux(); n > 1; { morceau, n } = morceaux()) {
+    let [a, b, e] = [-1, -1, Infinity]
+    for (let i = 0; i < points.length; i += 1) {
+      if (morceau[i] !== 0) continue
+      const j = plusProche(i, (k) => morceau[k] !== 0)
+      const x = metres(points[i], points[j])
+      if (x < e) [a, b, e] = [i, j, x]
+    }
+    relier(a, b)
+  }
+  // Chaque arrêt sur le point des voies le plus proche.
+  const places = arrets.flatMap((a) => {
+    let [meilleur, e] = [-1, Infinity]
+    points.forEach((p, i) => {
+      const x = metres(p, a.pos)
+      if (x < e) [meilleur, e] = [i, x]
+    })
+    return e <= 300 ? [{ ...a, point: meilleur }] : []
+  })
+  if (places.length < 2) return places.map(({ nom, pos }) => ({ nom, pos }))
+  const depuisUn = distancesDepuis(voisins, places[0].point)
+  const terminus = places.reduce((a, b) => (depuisUn[b.point] > depuisUn[a.point] ? b : a))
+  const depuisTerminus = distancesDepuis(voisins, terminus.point)
+  return places.sort((a, b) => depuisTerminus[a.point] - depuisTerminus[b.point]).map(({ nom, pos }) => ({ nom, pos }))
+}
+
 function construire(brut) {
   const noeuds = new Map(brut.elements.filter((e) => e.type === 'node').map((e) => [e.id, e]))
   const groupes = new Map()
@@ -445,7 +601,8 @@ const BHNS_OFFICIELS = {
     {
       reseau: 'Tisséo',
       refs: ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L10', 'L11', 'L12', 'L14'],
-      source: 'https://metropole.toulouse.fr/mon-quotidien/deplacements-stationnement/se-deplacer/se-deplacer-avec-les-transports-en-commun',
+      source:
+        'https://metropole.toulouse.fr/mon-quotidien/deplacements-stationnement/se-deplacer/se-deplacer-avec-les-transports-en-commun',
     },
   ],
   marseille: [
@@ -538,7 +695,12 @@ function busHorsReseau(t) {
   const nom = `${t.name ?? ''} ${t.network ?? ''}`
   if (t.by_night === 'only' || /noctilien|noctambus|bus de nuit/i.test(nom)) return true
   const service = `${t.service ?? ''} ${t.bus ?? ''}`
-  if (t.school === 'yes' || /school|scolaire/i.test(service) || /^SCOL/i.test(t.ref ?? '') || /(service|circuit|ligne)s? scolaire/i.test(nom))
+  if (
+    t.school === 'yes' ||
+    /school|scolaire/i.test(service) ||
+    /^SCOL/i.test(t.ref ?? '') ||
+    /(service|circuit|ligne)s? scolaire/i.test(nom)
+  )
     return true
   return /touris/i.test(service) || /city ?tour|open ?tour|big ?bus/i.test(nom)
 }
@@ -855,7 +1017,7 @@ for (const [ville, { dossier, zone, trains }] of Object.entries(VILLES)) {
         ),
       )
     : []
-  const autres = [...ajouterFutures(ville, construire(brut)), ...ferroviaires]
+  const autres = [...ajouterFutures(ville, construire(brut)), ...construireTramTrains(brut), ...ferroviaires]
   const gares = construireGares(
     await lireOuInterroger(ville, 'gares.json', `[out:json][timeout:180];nwr["railway"~"^(station|halt)$"](${zone});out center;`),
   )
