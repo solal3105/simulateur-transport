@@ -18,7 +18,9 @@ import { cascade } from '../anim'
 import { BarreSite } from '../BarreSite'
 import { useCouleursReseau } from '../couleurs'
 import { Bouton, BoutonLien, Icone, useChoixVisible } from '../ui'
-import { MiniCarte } from './MiniCarte'
+import { EntreeAcces } from '../ecrans/EntreeAcces'
+import { ApercuReseau, type Marges } from './Apercu'
+import { ActionsReseau } from './Gestes'
 
 type Onglet = 'populaires' | 'recents' | 'miens'
 
@@ -52,8 +54,9 @@ export function EnteteCommunaute({ ville = 'lyon', children }: { ville?: IdVille
   )
 }
 
-/** Les chiffres du réseau publié, en petites étiquettes. */
+/** Les chiffres du réseau publié, en petites étiquettes, et sa façon de jouer quand elle sort de l'ordinaire. */
 function Etiquettes({ reseau, clair }: { reseau: ReseauPublie; clair?: boolean }) {
+  const mandats = mandatsDe(reseau.partie)
   const contenu = [
     reseau.retenus - reseau.lignes > 0 ? pluriel(reseau.retenus - reseau.lignes, 'projet') : '',
     reseau.lignes > 0 ? `${n(reseau.lignes)} ligne${reseau.lignes > 1 ? 's' : ''} tracée${reseau.lignes > 1 ? 's' : ''}` : '',
@@ -70,119 +73,105 @@ function Etiquettes({ reseau, clair }: { reseau: ReseauPublie; clair?: boolean }
           {c}
         </span>
       ))}
-    </div>
-  )
-}
-
-/** Les soutiens et les reprises d'un réseau. */
-function Soutiens({ reseau, clair }: { reseau: ReseauPublie; clair?: boolean }) {
-  return (
-    <div className={clsx('flex gap-4 text-[13px] font-extrabold', clair ? 'text-white/85' : 'text-gris')}>
-      <span className="flex items-center gap-1.5">
-        <Icone nom="valider" taille={15} epaisseur={2.6} />
-        {pluriel(reseau.soutiens, 'soutien')}
-      </span>
-      <span className="flex items-center gap-1.5">
-        <Icone nom="rejouer" taille={15} />
-        {pluriel(reseau.reprises, 'reprise')}
-      </span>
+      {reseau.libre ? (
+        <span className={clsx(classe, clair ? '' : '!bg-encre !text-white')}>Jeu libre</span>
+      ) : mandats > 2 ? (
+        // Une partie continuée a eu plus de mandats, donc plus d'argent : elle le dit.
+        <span className={clsx(classe, clair ? '' : '!bg-encre !text-white')}>
+          {mandats} mandats, jusqu’en {horizon(mandats)}
+        </span>
+      ) : null}
     </div>
   )
 }
 
 /**
- * Un réseau publié en vignette, sa carte dans la couleur du réseau. `rang` affiche sa place dans le
- * classement ; `avecVille` remplace le pseudo par le réseau, pour la liste de ses propres réseaux.
+ * Un réseau publié en vignette : son aperçu sur le plan, qui l'a fait et ce qu'il apporte, et les boutons pour le
+ * soutenir, le reprendre ou le partager. Toute la vignette mène à la page du réseau, sauf ses boutons. `rang` affiche
+ * sa place dans le classement ; `avecVille` remplace le pseudo par le réseau, pour la liste de ses propres réseaux.
  */
 export function CarteReseau({ reseau, rang, avecVille }: { reseau: ReseauPublie; rang?: number; avecVille?: boolean }) {
   return (
-    <motion.div variants={cascade.enfant}>
-      <Link
-        href={`/reseau/${reseau.id}`}
-        className="group flex h-full flex-col overflow-hidden rounded-[24px] bg-white shadow-[0_2px_10px_rgb(0_0_0/0.06),inset_0_0_0_1px_var(--color-trait)] transition-all hover:-translate-y-1 hover:shadow-[0_14px_34px_rgb(0_0_0/0.14),inset_0_0_0_1px_var(--color-trait)]"
-      >
-        <div className="relative h-[180px]">
-          <MiniCarte partie={reseau.partie} teinte />
+    <motion.article
+      variants={cascade.enfant}
+      className="group relative flex h-full flex-col overflow-hidden rounded-[24px] bg-white shadow-[0_2px_10px_rgb(0_0_0/0.06),inset_0_0_0_1px_var(--color-trait)] transition-[translate,box-shadow] hover:-translate-y-1 hover:shadow-[0_14px_34px_rgb(0_0_0/0.14),inset_0_0_0_1px_var(--color-trait)]"
+    >
+      <ApercuReseau id={reseau.id} partie={reseau.partie} className="relative aspect-[16/10] border-b border-trait" />
+      <div className="flex flex-1 flex-col gap-3 p-4.5">
+        <div className="flex items-start gap-3">
           {rang ? (
-            <span className="chiffres absolute top-3 left-3 grid size-9 place-items-center rounded-full bg-white text-[15px] font-black text-rouge shadow-flotte">
+            <span className="chiffres grid size-9 shrink-0 place-items-center rounded-full bg-rouge text-[15px] font-black text-white">
               {rang}
             </span>
           ) : null}
-          {reseau.libre ? (
-            <span className="absolute top-3 right-3 rounded-full bg-encre px-2.5 py-1 text-[11.5px] font-extrabold text-white">
-              Jeu libre
-            </span>
-          ) : mandatsDe(reseau.partie) > 2 ? (
-            // Une partie continuée a eu plus de mandats, donc plus d'argent : elle le dit.
-            <span className="absolute top-3 right-3 rounded-full bg-encre px-2.5 py-1 text-[11.5px] font-extrabold text-white">
-              {mandatsDe(reseau.partie)} mandats, jusqu’en {horizon(mandatsDe(reseau.partie))}
-            </span>
-          ) : null}
-        </div>
-        <div className="flex flex-1 flex-col gap-2.5 p-4.5">
-          <div className="flex flex-col gap-0.5">
+          <div className="flex min-w-0 flex-col gap-0.5">
             <span className="text-[13px] font-bold text-gris">
               {avecVille ? VILLES[villeDePartie(reseau.partie) ?? 'lyon'].nom : `par ${reseau.auteur?.pseudo ?? 'un joueur'}`}
             </span>
-            <span className="text-[18px] leading-tight font-black tracking-tight group-hover:underline group-hover:underline-offset-3">
+            <Link
+              href={`/reseau/${reseau.id}`}
+              className="text-[18px] leading-tight font-black tracking-tight after:absolute after:inset-0 after:content-[''] group-hover:underline group-hover:underline-offset-3"
+            >
               {reseau.titre}
-            </span>
-          </div>
-          {reseau.intention ? <p className="line-clamp-2 text-[13.5px] leading-relaxed text-gris">{reseau.intention}</p> : null}
-          <div className="mt-auto flex flex-col gap-2.5 pt-1">
-            <div className="flex items-baseline gap-1.5">
-              <span className="chiffres text-[26px] leading-none font-black tracking-tight text-rouge">+{n(reseau.voyageurs)}</span>
-              <span className="text-[13px] font-extrabold">voyageurs par jour</span>
-            </div>
-            <Etiquettes reseau={reseau} />
-            <div className="border-t border-trait pt-2.5">
-              <Soutiens reseau={reseau} />
-            </div>
+            </Link>
           </div>
         </div>
-      </Link>
-    </motion.div>
+        {reseau.intention ? <p className="line-clamp-2 text-[13.5px] leading-relaxed text-gris">{reseau.intention}</p> : null}
+        <div className="mt-auto flex flex-col gap-3 pt-1">
+          <div className="flex items-baseline gap-1.5">
+            <span className="chiffres text-[26px] leading-none font-black tracking-tight text-rouge">+{n(reseau.voyageurs)}</span>
+            <span className="text-[13px] font-extrabold">voyageurs par jour</span>
+          </div>
+          <Etiquettes reseau={reseau} />
+          <div className="border-t border-trait pt-3">
+            <ActionsReseau reseau={reseau} />
+          </div>
+        </div>
+      </div>
+    </motion.article>
   )
 }
+
+/** La place gardée en haut de l'aperçu à la une pour sa pastille : le réseau ne passe pas dessous. */
+const MARGES_UNE: Marges = { top: 52, right: 0, bottom: 0, left: 0 }
 
 /** Le réseau le plus soutenu, en grand, en tête de la page. */
 function ALaUne({ reseau }: { reseau: ReseauPublie }) {
   return (
-    <motion.div variants={cascade.enfant}>
-      <Link
-        href={`/reseau/${reseau.id}`}
-        className="group grid overflow-hidden rounded-[28px] bg-encre text-white shadow-[0_18px_50px_rgb(0_0_0/0.18)] transition-transform hover:-translate-y-1 lg:grid-cols-[1.25fr_1fr]"
-      >
-        <div className="relative h-[240px] lg:h-auto lg:min-h-[340px]">
-          <MiniCarte partie={reseau.partie} teinte />
-          <span className="absolute top-4 left-4 flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-black text-rouge shadow-flotte">
-            <Icone nom="drapeau" taille={15} epaisseur={2.6} />
-            Le plus soutenu
-          </span>
+    <motion.article
+      variants={cascade.enfant}
+      className="group relative grid overflow-hidden rounded-[28px] bg-encre text-white shadow-[0_18px_50px_rgb(0_0_0/0.18)] transition-[translate] hover:-translate-y-1 lg:grid-cols-[1.25fr_1fr]"
+    >
+      <div className="relative aspect-[16/10] lg:aspect-auto lg:min-h-[380px]">
+        <ApercuReseau id={reseau.id} partie={reseau.partie} marges={MARGES_UNE} className="absolute inset-0" />
+        <span className="absolute top-4 left-4 flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-[13px] font-black text-rouge shadow-flotte">
+          <Icone nom="drapeau" taille={15} epaisseur={2.6} />
+          Le plus soutenu
+        </span>
+      </div>
+      <div className="flex flex-col gap-4 p-6 lg:p-8">
+        <div className="flex flex-col gap-1">
+          <span className="text-[14px] font-bold text-white/75">par {reseau.auteur?.pseudo ?? 'un joueur'}</span>
+          <Link
+            href={`/reseau/${reseau.id}`}
+            className="text-[30px] leading-[1.02] font-black tracking-tight text-balance after:absolute after:inset-0 after:content-[''] group-hover:underline group-hover:underline-offset-4 lg:text-[38px]"
+          >
+            {reseau.titre}
+          </Link>
         </div>
-        <div className="flex flex-col gap-4 p-6 lg:p-8">
-          <div className="flex flex-col gap-1">
-            <span className="text-[14px] font-bold text-white/75">par {reseau.auteur?.pseudo ?? 'un joueur'}</span>
-            <span className="text-[30px] leading-[1.02] font-black tracking-tight text-balance lg:text-[38px]">{reseau.titre}</span>
+        {reseau.intention ? <p className="line-clamp-3 text-[15px] leading-relaxed text-white/85">« {reseau.intention} »</p> : null}
+        <div className="mt-auto flex flex-col gap-3">
+          <div className="flex flex-col">
+            <span className="chiffres text-[48px] leading-none font-black tracking-tight">+{n(reseau.voyageurs)}</span>
+            <span className="text-[14px] font-extrabold text-white/85">voyageurs par jour en {horizon(mandatsDe(reseau.partie))}</span>
           </div>
-          {reseau.intention ? <p className="line-clamp-3 text-[15px] leading-relaxed text-white/85">« {reseau.intention} »</p> : null}
-          <div className="mt-auto flex flex-col gap-3">
-            <div className="flex flex-col">
-              <span className="chiffres text-[48px] leading-none font-black tracking-tight">+{n(reseau.voyageurs)}</span>
-              <span className="text-[14px] font-extrabold text-white/85">voyageurs par jour en {horizon(mandatsDe(reseau.partie))}</span>
-            </div>
-            <Etiquettes reseau={reseau} clair />
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-3">
-              <Soutiens reseau={reseau} clair />
-              <span className="flex items-center gap-1.5 text-[14px] font-black">
-                Voir ce réseau
-                <Icone nom="fleche" taille={17} epaisseur={2.4} className="transition-transform group-hover:translate-x-1" />
-              </span>
-            </div>
+          <Etiquettes reseau={reseau} clair />
+          <div className="border-t border-white/15 pt-3.5">
+            <ActionsReseau reseau={reseau} sombre />
           </div>
         </div>
-      </Link>
-    </motion.div>
+      </div>
+    </motion.article>
   )
 }
 
@@ -414,15 +403,17 @@ export function Communaute({ ville }: { ville: IdVille }) {
           <motion.div key={demande} variants={cascade.parent} initial="hidden" animate="show" className="flex flex-col gap-6">
             {aLaUne ? <ALaUne reseau={aLaUne} /> : null}
             {suite.length > 0 ? (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+              <div className="grid gap-4 md:grid-cols-2 lg:gap-5 xl:grid-cols-3">
                 {suite.map((r, i) => (
                   <CarteReseau key={r.id} reseau={r} rang={onglet === 'populaires' ? i + 2 : undefined} avecVille={onglet === 'miens'} />
                 ))}
               </div>
             ) : null}
+            <p className="text-[12.5px] text-muet">Plans : © les contributeurs d’OpenStreetMap, avec OpenFreeMap.</p>
           </motion.div>
         )}
       </main>
+      <EntreeAcces />
     </div>
   )
 }
