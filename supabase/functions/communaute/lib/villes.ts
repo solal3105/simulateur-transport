@@ -22,7 +22,7 @@ import { toulouse } from './budgets/toulouse.ts'
 export type IdVille = 'lyon' | 'toulouse' | 'marseille' | 'nice' | 'idf'
 
 /** Le nom du site, le même pour tous les réseaux : TCL et Tisséo sont les noms des réseaux, pas du site. */
-export const MARQUE = 'Simulateur transport'
+export const MARQUE = 'Prochaine ligne'
 
 type Emprise = [[number, number], [number, number]]
 
@@ -99,7 +99,7 @@ export const VILLES: Record<IdVille, Ville> = {
     chemin: '',
     // Le rouge et le rouge foncé déclarés par la feuille de style de tcl.fr, relevés le 24 septembre 2026.
     couleurs: { principale: '#e30613', fonce: '#b40014', pale: '#fce9ea', moyen: '#f18289' },
-    titrePage: 'Simulateur TCL 2040 : construisez le réseau de transports de Lyon',
+    titrePage: 'Simulateur transport de Lyon : construisez le réseau TCL de 2038',
     dansTitre: 'TCL à Lyon',
     reseau: 'TCL',
     autorite: 'Métropole de Lyon, réseau TCL',

@@ -4,7 +4,7 @@ import { Figtree } from 'next/font/google'
 import { enveloppe } from '@/lib/budget'
 import { nombreProjets } from '@/lib/catalogue'
 import { enLettres } from '@/lib/format'
-import { VILLES } from '@/lib/villes'
+import { MARQUE, VILLES } from '@/lib/villes'
 
 import { Mesure } from '@/components/Mesure'
 
@@ -19,12 +19,14 @@ const PROJETS = `${nombreProjets('lyon')} projets réels`
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://tcl-2040.com'),
+  applicationName: MARQUE,
   title: VILLES.lyon.titrePage,
   description: `Deux mandats, ${MONTANT} et ${PROJETS} de métro, tram et bus. Choisissez ceux qui verront le jour, ou tracez votre propre ligne.`,
   openGraph: {
     title: VILLES.lyon.titrePage,
     description: `Deux mandats, ${MONTANT} et ${PROJETS}. Lesquels construiriez-vous ?`,
     locale: 'fr_FR',
+    siteName: MARQUE,
   },
   twitter: { card: 'summary_large_image' },
   // Avec la traduction automatique du navigateur, le premier choix fait planter la page ; voir RootLayout.

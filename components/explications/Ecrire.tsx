@@ -3,6 +3,8 @@
 import { clsx } from 'clsx'
 import { useState } from 'react'
 
+import { MARQUE } from '@/lib/villes'
+
 import { Icone } from '../ui'
 
 /**
@@ -16,7 +18,7 @@ const adresse = () => PARTIES.map((p) => atob(p)).join('@')
 export function ouvrirMessagerie(sujet: string, corps?: string) {
   const a = adresse()
   const texte = corps ? `&body=${encodeURIComponent(corps)}` : ''
-  window.location.href = `mailto:${a}?subject=${encodeURIComponent(`Simulateur transport : ${sujet}`)}${texte}`
+  window.location.href = `mailto:${a}?subject=${encodeURIComponent(`${MARQUE} : ${sujet}`)}${texte}`
   return a
 }
 

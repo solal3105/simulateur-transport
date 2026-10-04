@@ -46,7 +46,11 @@ Les programmes préchargés des listes candidates, présents dans la version pr�
 
 ## Brand Commitments
 
-Le produit s'appelle le Simulateur transport, le même nom dans toutes les villes (il s'appelait d'abord Simulateur TCL, du nom du réseau lyonnais), et appartient à la famille des projets de veille citoyenne de Solal Gendrin sur les mobilités lyonnaises. Tous droits réservés, réutilisation seulement avec l'accord écrit de Solal Gendrin (voir LICENSE). Les logos existants sont dans public/. Le ton s'adresse à un adulte intelligent qui n'est pas spécialiste : des phrases entières, pas de jargon interne, pas de slogan, et jamais une promesse que le produit ne tient pas.
+Le produit s'appelle Prochaine ligne, le même nom dans toutes les villes (il s'est d'abord appelé Simulateur TCL, du nom du réseau lyonnais, puis Simulateur transport), et appartient à la famille des projets de veille citoyenne de Solal Gendrin sur les mobilités lyonnaises. « Simulateur transport » reste dans le titre des pages, où il décrit ce qu'on y trouve. Tous droits réservés, réutilisation seulement avec l'accord écrit de Solal Gendrin (voir LICENSE).
+
+Le symbole montre ce qu'on fait dans le jeu : dans un carré aux coins arrondis, une nouvelle ligne croise à une station une ligne existante, en gris, puis file vers le bord. Sa forme ne change jamais. La nouvelle ligne prend la couleur du réseau joué, jamais son logo. Sur la couleur du réseau, le carré est blanc ; sur un fond clair, il est noir ; hors de tout réseau, pour l'icône du site, la nouvelle ligne est blanche sur le carré noir. Le nom s'écrit en Figtree 900, sur deux lignes, « Prochaine » puis « ligne ».
+
+Le ton s'adresse à un adulte intelligent qui n'est pas spécialiste : des phrases entières, pas de jargon interne, pas de slogan, et jamais une promesse que le produit ne tient pas.
 
 ## Evidence on Hand
 

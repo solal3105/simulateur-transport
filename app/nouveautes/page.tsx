@@ -5,8 +5,7 @@ import { MARQUE } from '@/lib/villes'
 
 export const metadata: Metadata = {
   title: `Nouveautés | ${MARQUE}`,
-  description:
-    'Ce qui change dans le Simulateur transport, mise en ligne après mise en ligne, avec les bugs corrigés grâce à vos signalements.',
+  description: `Ce qui change dans ${MARQUE}, mise en ligne après mise en ligne, avec les bugs corrigés grâce à vos signalements.`,
 }
 
 type Groupe = { titre: 'Nouveau' | 'Amélioré' | 'Corrigé' | 'Retiré'; points: string[] }
@@ -19,6 +18,21 @@ type Version = { iso: string; date: string; titre: string; texte: string; groupe
  * phrase, et ne promet rien que le jeu ne fasse déjà.
  */
 const VERSIONS: Version[] = [
+  {
+    iso: '2026-10-05',
+    date: '5 octobre 2026',
+    titre: 'Le jeu s’appelle Prochaine ligne',
+    texte: 'Le Simulateur transport s’appelle maintenant Prochaine ligne et a un nouveau logo, le même pour les cinq réseaux.',
+    groupes: [
+      {
+        titre: 'Nouveau',
+        points: [
+          'Le jeu porte le même nom à Lyon, à Toulouse, à Aix-Marseille, à Nice et en Île-de-France. Son logo montre une nouvelle ligne qui croise une ligne existante à une station, dans la couleur du réseau où vous jouez.',
+          'Vos parties, vos réseaux publiés et les liens que vous avez déjà partagés ne changent pas.',
+        ],
+      },
+    ],
+  },
   {
     iso: '2026-10-04',
     date: '4 octobre 2026',

@@ -8,7 +8,7 @@ import { Contact } from './Contact'
 
 export const metadata: Metadata = {
   title: `Mentions légales et confidentialité | ${MARQUE}`,
-  description: 'Qui édite le Simulateur transport, où il est hébergé, et ce que nous gardons quand vous jouez ou publiez un réseau.',
+  description: `Qui édite ${MARQUE}, où le site est hébergé, et ce que nous gardons quand vous jouez ou publiez un réseau.`,
 }
 
 /** Les réseaux cités par le jeu, pour dire qu'aucun n'a de lien avec lui. */
@@ -44,8 +44,8 @@ export default function Page() {
       <div className="mx-auto flex max-w-[760px] flex-col gap-8 px-5 py-10 lg:px-8 lg:py-14">
         <Section id="editeur" titre="Qui édite ce site">
           <p>
-            Le {MARQUE} est un site personnel et gratuit, sans publicité ni but commercial. Il est édité par un particulier qui, comme la
-            loi le permet aux éditeurs non professionnels, ne publie pas son nom : son identité est connue de l’hébergeur du site.
+            {MARQUE} est un site personnel et gratuit, sans publicité ni but commercial. Il est édité par un particulier qui, comme la loi
+            le permet aux éditeurs non professionnels, ne publie pas son nom : son identité est connue de l’hébergeur du site.
           </p>
           <p>
             Le jeu n’est ni édité ni approuvé par les réseaux et les autorités organisatrices qu’il représente ({RESEAUX}). Leurs noms
@@ -129,8 +129,8 @@ export default function Page() {
           <p>
             Le code, les textes et les données du jeu, comme les catalogues de projets, les budgets et le calcul des voyageurs, sont
             protégés. Vous ne pouvez pas les copier, les adapter à une autre ville ou les republier sans notre accord écrit. Pour le
-            demander, écrivez-nous avec le bouton en haut de cette page. Jouer, partager un lien ou citer un chiffre en donnant la
-            source reste libre.
+            demander, écrivez-nous avec le bouton en haut de cette page. Jouer, partager un lien ou citer un chiffre en donnant la source
+            reste libre.
           </p>
         </Section>
       </div>

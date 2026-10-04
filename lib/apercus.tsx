@@ -210,9 +210,52 @@ function Affiche({ ville, traces, discret, children }: { ville: Ville; traces: T
   )
 }
 
-const Surtitre = ({ children }: { children: string }) => (
-  <div style={{ display: 'flex', fontSize: 25, fontWeight: 700, color: 'rgba(255,255,255,0.82)' }}>{children}</div>
-)
+/**
+ * Le symbole du site (Logo, dans components/ui.tsx) tel qu'il se pose sur une image : la nouvelle ligne est découpée
+ * dans le carré blanc, si bien qu'elle prend la couleur du fond, celle du réseau ou l'encre des réseaux publiés.
+ */
+function Symbole({ taille }: { taille: number }) {
+  return (
+    <svg width={taille} height={taille} viewBox="0 0 100 100">
+      <defs>
+        <clipPath id="carre">
+          <rect width="100" height="100" rx="24" />
+        </clipPath>
+        <mask id="nouvelle">
+          <rect width="100" height="100" fill="#ffffff" />
+          <path d="M22 105V86L50 58L74 34H105" stroke="#000000" strokeWidth={13} strokeLinejoin="round" fill="none" />
+        </mask>
+      </defs>
+      <g clipPath="url(#carre)">
+        <g mask="url(#nouvelle)">
+          <rect width="100" height="100" fill="#ffffff" />
+          <path d="M0 58H100" stroke="#c4c2ba" strokeWidth={10} />
+        </g>
+        <circle cx="50" cy="58" r="10" fill="#ffffff" stroke={ENCRE} strokeWidth={3.5} />
+      </g>
+    </svg>
+  )
+}
+
+/** Le symbole et le nom du site en tête de l'image, suivis de ce qui la situe : le réseau, l'année, le jeu libre. */
+const Surtitre = ({ children }: { children: string }) => {
+  const suite = children.startsWith(MARQUE) ? children.slice(MARQUE.length) : null
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', fontSize: 25, fontWeight: 700, color: 'rgba(255,255,255,0.82)' }}>
+      <Symbole taille={44} />
+      <div style={{ display: 'flex', marginLeft: 14 }}>
+        {suite === null ? (
+          children
+        ) : (
+          <>
+            <span style={{ fontWeight: 900, color: '#ffffff', letterSpacing: -0.5 }}>{MARQUE}</span>
+            {suite ? <span style={{ whiteSpace: 'pre' }}>{suite}</span> : null}
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
 
 /** Un titre qui rapetisse quand il s'allonge, pour tenir en trois lignes. */
 function Titre({ children, marge = 18 }: { children: string; marge?: number }) {
