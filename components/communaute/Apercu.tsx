@@ -1,20 +1,18 @@
 'use client'
 
-import type { Feature, FeatureCollection, LineString, MultiLineString, Point } from 'geojson'
-import { Map as CarteMaplibre, setWorkerUrl, type GeoJSONSource, type LayerSpecification, type StyleSpecification } from 'maplibre-gl'
+import type { Feature, FeatureCollection, MultiLineString, Point } from 'geojson'
+import { Map as CarteMaplibre, setWorkerUrl, type GeoJSONSource, type StyleSpecification } from 'maplibre-gl'
 import { clsx } from 'clsx'
 import { motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 
-import { PROJETS } from '@/lib/catalogue'
-import { couleurLigne, couleurProjet } from '@/lib/couleurs'
-import { chargerTraces } from '@/lib/donnees'
-import { dessinLigne } from '@/lib/geo'
-import { stationsDuTrace } from '@/lib/modele'
+import { couchesReseauActuel, sourcesReseauActuel } from '@/lib/dessin-actuel'
+import { chargerReseau, chargerTraces } from '@/lib/donnees'
+import { cadreDe, tracesDuReseau } from '@/lib/miniature'
+import { metresParDegre } from '@/lib/modele'
 import { villeDePartie, type PartieCompacte } from '@/lib/partie'
-import PLAN_OSM from '@/lib/plan-osm.json'
-import type { ModeLigne } from '@/lib/types'
-import { VILLES } from '@/lib/villes'
+import { FOND_PLAN, PLAN_SOBRE } from '@/lib/plan-sobre'
+import { VILLES, type IdVille } from '@/lib/villes'
 
 import { MiniCarte } from './MiniCarte'
 
@@ -22,14 +20,15 @@ import { MiniCarte } from './MiniCarte'
 if (typeof window !== 'undefined') setWorkerUrl('/maplibre/maplibre-gl-worker.mjs')
 
 /**
- * Les aperçus des réseaux publiés : une photo du réseau sur le plan OpenStreetMap de la carte du jeu, ses projets et ses
- * lignes dans leurs couleurs, celles que le joueur a choisies comprises, avec les stations de ses lignes. Une seule carte,
+ * Les aperçus des réseaux publiés : une photo du réseau sur le plan OpenStreetMap de la carte du jeu, avec le réseau actuel
+ * dessiné comme dans le jeu, et par-dessus ses projets et ses lignes dans leurs couleurs, celles que le joueur a choisies
+ * comprises, avec les stations de ses lignes. Une seule carte,
  * cachée, prend les photos l'une après l'autre, d'abord celles des aperçus affichés, à la taille exacte où ils
  * s'affichent. Chaque photo est gardée dans le navigateur : à la visite suivante, elle s'affiche aussitôt.
  */
 
 /** Change quand le dessin des aperçus change : les photos gardées dans le navigateur sont alors reprises. */
-const VERSION = 1
+const VERSION = 2
 /** Au-delà, les photos gardées sont effacées d'un coup avant d'en garder une nouvelle. */
 const PHOTOS_GARDEES = 150
 /** Le temps laissé au plan pour charger ce qu'il montre ; au-delà, l'aperçu se contente du dessin simple. */
@@ -42,22 +41,27 @@ export interface Marges {
   left: number
 }
 
-const PLAN = PLAN_OSM as unknown as Pick<StyleSpecification, 'glyphs' | 'sprite' | 'sources'> & { layers: LayerSpecification[] }
-
 const vide = (): FeatureCollection => ({ type: 'FeatureCollection', features: [] })
 
 /**
- * Le plan de la carte du jeu, sans ses écritures (noms de rues, numéros de routes, lieux), illisibles à la taille d'un
- * aperçu, et voilé de blanc pour que les couleurs du réseau ressortent par-dessus. Les lignes gardent la même épaisseur
- * quelle que soit l'étendue du réseau, pour rester lisibles sur un aperçu qui montre toute une agglomération.
+ * Le plan sobre, le réseau actuel, et par-dessus les tracés du réseau publié et les stations de ses lignes. Ses lignes
+ * gardent la même épaisseur quelle que soit l'étendue du réseau, pour rester lisibles sur un aperçu qui montre toute une
+ * agglomération.
  */
 const STYLE: StyleSpecification = {
   version: 8,
-  sprite: PLAN.sprite,
-  sources: { ...PLAN.sources, traces: { type: 'geojson', data: vide() }, stations: { type: 'geojson', data: vide() } },
+  sprite: PLAN_SOBRE.sprite,
+  sources: {
+    ...PLAN_SOBRE.sources,
+    fond: { type: 'geojson', data: vide() },
+    lignes: { type: 'geojson', data: vide() },
+    stations: { type: 'geojson', data: vide() },
+    traces: { type: 'geojson', data: vide() },
+    arrets: { type: 'geojson', data: vide() },
+  },
   layers: [
-    ...PLAN.layers.filter((c) => c.type !== 'symbol'),
-    { id: 'voile', type: 'background', paint: { 'background-color': '#fff', 'background-opacity': 0.35 } },
+    ...PLAN_SOBRE.layers,
+    ...couchesReseauActuel(),
     {
       id: 'traces-liseré',
       type: 'line',
@@ -73,9 +77,9 @@ const STYLE: StyleSpecification = {
       paint: { 'line-color': ['get', 'couleur'], 'line-width': 4.5 },
     },
     {
-      id: 'stations',
+      id: 'arrets',
       type: 'circle',
-      source: 'stations',
+      source: 'arrets',
       // Vues de loin, les stations restent des points blancs dans la ligne ; de près, elles prennent leur rond cerclé.
       paint: {
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 1.2, 10, 1.5, 12, 2.4, 14, 3.5],
@@ -87,43 +91,42 @@ const STYLE: StyleSpecification = {
   ],
 }
 
-/** Ce qu'une photo montre : les tracés du réseau, les stations de ses lignes, et le cadre qui les contient. */
+/** Le réseau actuel d'une ville, prêt pour la carte cachée. */
+const actuels = new Map<IdVille, Promise<ReturnType<typeof sourcesReseauActuel>>>()
+const reseauActuel = (ville: IdVille) => {
+  let p = actuels.get(ville)
+  if (!p) {
+    p = Promise.all([chargerTraces(ville), chargerReseau(ville)]).then(([{ fond }, reseau]) =>
+      sourcesReseauActuel(fond, reseau, metresParDegre(VILLES[ville].latitude)),
+    )
+    actuels.set(ville, p)
+  }
+  return p
+}
+
+/**
+ * Ce qu'une photo montre : le réseau actuel de sa ville, les tracés du réseau publié, les stations de ses lignes, et le
+ * cadre qui les contient.
+ */
 async function dessinDuReseau(partie: PartieCompacte) {
   const ville = VILLES[villeDePartie(partie) ?? 'lyon']
-  const { projets } = await chargerTraces(ville.id)
-  const parTrace = new Map(projets.features.map((f) => [f.properties.id, f.geometry]))
-  const traits: Feature<MultiLineString | LineString, { couleur: string }>[] = []
+  const [{ projets }, actuel] = await Promise.all([chargerTraces(ville.id), reseauActuel(ville.id)])
+  const traits: Feature<MultiLineString, { couleur: string }>[] = []
   const stations: Feature<Point, { couleur: string }>[] = []
-  for (const [id, , , varianteId, option] of partie.c) {
-    const trace = PROJETS.get(id)?.trace
-    const geometrie = trace ? parTrace.get(trace) : undefined
-    if (!geometrie) continue
-    const couleur = couleurProjet(id, { varianteId: varianteId || undefined, option: option === 1 })
-    traits.push({ type: 'Feature', properties: { couleur }, geometry: geometrie })
+  for (const t of tracesDuReseau(projets, partie, ville.latitude)) {
+    traits.push({ type: 'Feature', properties: { couleur: t.couleur }, geometry: { type: 'MultiLineString', coordinates: t.morceaux } })
+    for (const a of t.stations)
+      stations.push({ type: 'Feature', properties: { couleur: t.couleur }, geometry: { type: 'Point', coordinates: a } })
   }
-  for (const l of partie.l) {
-    const couleur = couleurLigne(l.m as ModeLigne, l.c)
-    traits.push({
-      type: 'Feature',
-      properties: { couleur },
-      geometry: { type: 'LineString', coordinates: dessinLigne(l.m, l.a, ville.latitude, l.b === 1) },
-    })
-    const estStation = stationsDuTrace(l.a.length, l.p)
-    l.a.forEach((a, i) => {
-      if (estStation[i]) stations.push({ type: 'Feature', properties: { couleur }, geometry: { type: 'Point', coordinates: a } })
-    })
-  }
-  const points = traits.flatMap((t) => (t.geometry.type === 'LineString' ? t.geometry.coordinates : t.geometry.coordinates.flat()))
   // Un réseau sans tracé montre son territoire.
-  const cadre: [[number, number], [number, number]] = points.length
-    ? [
-        [Math.min(...points.map((p) => p[0]!)), Math.min(...points.map((p) => p[1]!))],
-        [Math.max(...points.map((p) => p[0]!)), Math.max(...points.map((p) => p[1]!))],
-      ]
-    : ville.emprise
+  const cadre = cadreDe(
+    traits.flatMap((t) => t.geometry.coordinates as [number, number][][]),
+    ville.emprise,
+  )
   return {
+    actuel,
     traits: { type: 'FeatureCollection', features: traits } as FeatureCollection,
-    stations: { type: 'FeatureCollection', features: stations } as FeatureCollection,
+    arrets: { type: 'FeatureCollection', features: stations } as FeatureCollection,
     cadre,
   }
 }
@@ -225,6 +228,8 @@ interface Entree {
 }
 
 const entrees = new Map<string, Entree>()
+/** Le réseau actuel posé sur la carte cachée. */
+let actuelPose: unknown = null
 const enAttente: Travail[] = []
 let occupe = false
 
@@ -242,8 +247,13 @@ async function prendre(t: Travail): Promise<Prise> {
     boite.style.height = `${t.hauteur}px`
     m.setPixelRatio(t.ratio)
     m.resize()
+    // Le réseau actuel ne change qu'avec la ville : l'Île-de-France en a beaucoup à relire.
+    if (actuelPose !== dessin.actuel) {
+      for (const nom of ['fond', 'lignes', 'stations'] as const) (m.getSource(nom) as GeoJSONSource).setData(dessin.actuel[nom])
+      actuelPose = dessin.actuel
+    }
     ;(m.getSource('traces') as GeoJSONSource).setData(dessin.traits)
-    ;(m.getSource('stations') as GeoJSONSource).setData(dessin.stations)
+    ;(m.getSource('arrets') as GeoJSONSource).setData(dessin.arrets)
     m.fitBounds(dessin.cadre, { padding: t.marges, maxZoom: 13, duration: 0 })
     if (!(await dessinFini(m))) return null
     const photo = await new Promise<Blob | null>((rendre) => m.getCanvas().toBlob(rendre, 'image/jpeg', 0.88))
@@ -411,7 +421,7 @@ export function ApercuReseau({
   }, [id, partie, marges])
 
   return (
-    <div ref={boite} className={clsx('overflow-hidden bg-[#f2efe9]', className)}>
+    <div ref={boite} className={clsx('overflow-hidden', className)} style={{ background: FOND_PLAN }}>
       {photo?.url ? (
         <motion.img
           src={photo.url}

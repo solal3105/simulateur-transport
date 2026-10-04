@@ -3,33 +3,39 @@ import type { ReactElement, ReactNode } from 'react'
 
 import { libre } from './budget'
 import { catalogueDe, horizon, nombreProjets } from './catalogue'
-import { couleurLigne } from './couleurs'
+import { facteurZoom, pointsActuels, rondActuel, traitsActuels } from './dessin-actuel'
 import { enLettres, n } from './format'
 import { FORMULE } from './formule'
-import { dessinLigne } from './geo'
-import { cadreMiniature, cheminsFond, cheminsReseau } from './miniature'
-import { stationsDuTrace } from './modele'
+import { cadreDe, cheminsFond, cheminsReseau, tracesDuReseau } from './miniature'
+import { metresParDegre } from './modele'
 import { polices } from './og'
 import { mandatsDe, type PartieCompacte } from './partie'
+import { FOND, planServeur, VOILE, type Marges } from './plan-serveur'
+import type { ReseauActuel } from './reseau'
 import { tracesProjets, type TracesProjets } from './traces'
-import type { ModeLigne } from './types'
 import { MARQUE, VILLES, type IdVille, type Ville } from './villes'
 import fondLyon from '@/public/data/fond.json'
+import lignesLyon from '@/public/data/lignes.json'
 import projetsLyon from '@/public/data/projets.json'
 import fondIdf from '@/public/data/idf/fond.json'
+import lignesIdf from '@/public/data/idf/lignes.json'
 import projetsIdf from '@/public/data/idf/projets.json'
 import fondMarseille from '@/public/data/marseille/fond.json'
+import lignesMarseille from '@/public/data/marseille/lignes.json'
 import projetsMarseille from '@/public/data/marseille/projets.json'
 import fondNice from '@/public/data/nice/fond.json'
+import lignesNice from '@/public/data/nice/lignes.json'
 import projetsNice from '@/public/data/nice/projets.json'
 import fondToulouse from '@/public/data/toulouse/fond.json'
+import lignesToulouse from '@/public/data/toulouse/lignes.json'
 import projetsToulouse from '@/public/data/toulouse/projets.json'
 
 /**
  * Les images qui accompagnent un lien vers le simulateur sur les réseaux sociaux et les messageries, une par
  * situation : l'accueil d'un réseau, sa page de méthode, les réseaux publiés, un réseau publié et une partie
- * partagée par lien. Toutes suivent la même affiche : la couleur du réseau, le texte à gauche et la carte à
- * droite, qui déborde du cadre. Les chiffres viennent du jeu lui-même, jamais écrits à la main.
+ * partagée par lien. Toutes suivent la même affiche : le texte à gauche sur la couleur du réseau, et à droite la
+ * carte comme dans le jeu, le plan OpenStreetMap (lib/plan-serveur.ts), le réseau actuel et les tracés du réseau
+ * montré dans leurs couleurs. Les chiffres viennent du jeu lui-même, jamais écrits à la main.
  */
 
 export const TAILLE = { width: 1200, height: 630 }
@@ -40,12 +46,20 @@ type Projets = Parameters<typeof cheminsReseau>[0]
 // Les tracés des projets : le fichier de chaque réseau, et ceux que dessinent les stations de son catalogue.
 const projets = (ville: IdVille, fichier: unknown) => tracesProjets(ville, fichier as TracesProjets) as unknown as Projets
 
-const DONNEES: Record<IdVille, { fond: Fond; projets: Projets }> = {
-  lyon: { fond: fondLyon as unknown as Fond, projets: projets('lyon', projetsLyon) },
-  toulouse: { fond: fondToulouse as unknown as Fond, projets: projets('toulouse', projetsToulouse) },
-  marseille: { fond: fondMarseille as unknown as Fond, projets: projets('marseille', projetsMarseille) },
-  nice: { fond: fondNice as unknown as Fond, projets: projets('nice', projetsNice) },
-  idf: { fond: fondIdf as unknown as Fond, projets: projets('idf', projetsIdf) },
+const DONNEES: Record<IdVille, { fond: Fond; projets: Projets; reseau: ReseauActuel }> = {
+  lyon: { fond: fondLyon as unknown as Fond, projets: projets('lyon', projetsLyon), reseau: lignesLyon as unknown as ReseauActuel },
+  toulouse: {
+    fond: fondToulouse as unknown as Fond,
+    projets: projets('toulouse', projetsToulouse),
+    reseau: lignesToulouse as unknown as ReseauActuel,
+  },
+  marseille: {
+    fond: fondMarseille as unknown as Fond,
+    projets: projets('marseille', projetsMarseille),
+    reseau: lignesMarseille as unknown as ReseauActuel,
+  },
+  nice: { fond: fondNice as unknown as Fond, projets: projets('nice', projetsNice), reseau: lignesNice as unknown as ReseauActuel },
+  idf: { fond: fondIdf as unknown as Fond, projets: projets('idf', projetsIdf), reseau: lignesIdf as unknown as ReseauActuel },
 }
 
 /** La police n'a pas l'espace fine insécable que le français met entre les milliers. */
@@ -57,100 +71,199 @@ const avecOpacite = (hex: string, a: number) => {
   return `rgba(${(v >> 16) & 255}, ${(v >> 8) & 255}, ${v & 255}, ${a})`
 }
 
-/** Écart entre deux couleurs « #rrggbb », pour ne pas dessiner une ligne rouge sur le rouge de TCL. */
-const ecart = (a: string, b: string) => {
-  const [x, y] = [parseInt(a.slice(1), 16), parseInt(b.slice(1), 16)]
-  return Math.hypot(((x >> 16) & 255) - ((y >> 16) & 255), ((x >> 8) & 255) - ((y >> 8) & 255), (x & 255) - (y & 255))
-}
+/** Le fond de l'image des réseaux publiés. */
 const ENCRE = '#17171b'
 
-/** Un tracé à mettre en valeur sur la carte, avec les arrêts d'une ligne dessinée par un joueur. */
-interface Trace {
-  d: string
-  couleur: string
-  arrets?: [number, number][]
-}
+/** Un tracé à montrer sur la carte, en [lon, lat] : ses morceaux, sa couleur et les stations d'une ligne tracée. */
+type Trace = ReturnType<typeof tracesDuReseau>[number]
 
 /** La zone de la carte sur l'affiche : elle occupe la droite et passe sous le dégradé du texte. */
 const CARTE = { x: 500, largeur: 700 }
+/** Le réseau reste hors du dégradé, à gauche de la carte. */
+const MARGES_AFFICHE: Marges = { top: 36, right: 36, bottom: 36, left: 200 }
 
-/**
- * Le cadre de la carte : la vue de départ du réseau, ou, s'il y a des tracés, la zone qui les contient
- * avec une marge, pour qu'un réseau de trois lignes ne se perde pas dans l'agglomération.
- */
-function cadre(ville: Ville, traces: Trace[]) {
-  const base = cadreMiniature(ville).viewBox.split(' ').map(Number) as [number, number, number, number]
-  const nombres = traces.flatMap((t) => t.d.match(/-?\d+(\.\d+)?/g)?.map(Number) ?? [])
-  const ratio = CARTE.largeur / TAILLE.height
-  if (nombres.length < 4) return { vue: base, fixe: false }
-  let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity]
-  for (let i = 0; i + 1 < nombres.length; i += 2) {
-    x0 = Math.min(x0, nombres[i]!)
-    x1 = Math.max(x1, nombres[i]!)
-    y0 = Math.min(y0, nombres[i + 1]!)
-    y1 = Math.max(y1, nombres[i + 1]!)
+const chemin = (points: [number, number][]) =>
+  points.map(([x, y], i) => `${i ? 'L' : 'M'}${Math.round(x * 10) / 10} ${Math.round(y * 10) / 10}`).join('')
+
+/** Les paliers des stations des lignes tracées, comme sur les aperçus des réseaux publiés. */
+const palier = (z: number, paliers: [number, number][]) => {
+  if (z <= paliers[0]![0]) return paliers[0]![1]
+  for (let i = 1; i < paliers.length; i += 1) {
+    const [z0, v0] = paliers[i - 1]!
+    const [z1, v1] = paliers[i]!
+    if (z <= z1) return v0 + ((v1 - v0) * (z - z0)) / (z1 - z0)
   }
-  let w = Math.max(x1 - x0, 240) * 1.3
-  let h = Math.max(y1 - y0, 240) * 1.3
-  if (w / h < ratio) w = h * ratio
-  else h = w / ratio
-  // Le bord gauche passe sous le dégradé : on décale un peu le centre vers la droite de la zone.
-  const cx = (x0 + x1) / 2 - w * 0.06
-  const cy = (y0 + y1) / 2
-  return { vue: [cx - w / 2, cy - h / 2, w, h] as [number, number, number, number], fixe: true }
+  return paliers.at(-1)![1]
 }
 
-/** La carte d'un réseau, en traits blancs sur sa couleur, et ses tracés mis en valeur. */
-function Carte({ ville, traces, discret }: { ville: Ville; traces: Trace[]; discret?: boolean }) {
-  const fond = cheminsFond(DONNEES[ville.id].fond, ville)
-  const { xy } = cadreMiniature(ville)
-  const { vue, fixe } = cadre(ville, traces)
-  // Les épaisseurs sont données en pixels de l'image, quelle que soit l'échelle de la carte.
-  const k = vue[2] / CARTE.largeur
-  const existant = traces.length > 0 || discret ? 0.35 : 0.8
-  // Une ligne de la couleur du réseau se perdrait sur son fond : elle passe à l'encre, toujours cernée de blanc.
-  const teinte = (couleur: string) => (ecart(couleur, ville.couleurs.principale) < 90 ? ENCRE : couleur)
+/**
+ * La carte d'une affiche, comme dans le jeu : le plan OpenStreetMap voilé de blanc, le réseau actuel, puis les tracés
+ * montrés, cerclés de blanc, avec les stations des lignes tracées, et par-dessus les noms des lieux. Sans tracé, elle
+ * montre le territoire du réseau. `finesse` grossit le dessin pour une image vue en petit.
+ */
+async function carteDe(
+  ville: Ville,
+  traces: Trace[],
+  zone: { largeur: number; hauteur: number; marges: Marges; finesse: number; noms?: boolean },
+) {
+  const { largeur, hauteur, finesse } = zone
+  const cadre = cadreDe(
+    traces.flatMap((t) => t.morceaux),
+    ville.emprise,
+  )
+  const plan = await planServeur({ largeur, hauteur, cadre, marges: zone.marges, finesse })
+  const k = facteurZoom(plan.zoom) * finesse
+  const p = plan.projeter
+  const donnees = DONNEES[ville.id]
+  const groupes = traitsActuels(donnees.fond, donnees.reseau)
+  const points = pointsActuels(donnees.reseau, metresParDegre(ville.latitude))
+  const rayon = palier(plan.zoom, [
+    [9, 1.2],
+    [10, 1.5],
+    [12, 2.4],
+    [14, 3.5],
+  ])
+  const cerne = palier(plan.zoom, [
+    [9, 0],
+    [10, 0.4],
+    [12, 1.4],
+    [14, 1.8],
+  ])
+  const lieux = zone.noms
+    ? ville.lieux
+        .map((l) => ({ ...l, xy: p(l.pos) }))
+        .filter((l) => l.xy[0] > 40 && l.xy[0] < largeur - 40 && l.xy[1] > 14 && l.xy[1] < hauteur - 14)
+    : []
   return (
-    <svg
-      width={CARTE.largeur}
-      height={TAILLE.height}
-      viewBox={vue.join(' ')}
-      preserveAspectRatio={fixe ? 'xMidYMid meet' : 'xMidYMid slice'}
-      style={{ position: 'absolute', left: CARTE.x, top: 0 }}
-    >
-      <path d={fond.mer} fill="#ffffff" fillOpacity={0.14} fillRule="evenodd" />
-      <path
-        d={fond.fleuves}
-        fill="none"
-        stroke="#ffffff"
-        strokeOpacity={0.2}
-        strokeWidth={9 * k}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path d={fond.tram} fill="none" stroke="#ffffff" strokeOpacity={existant * 0.7} strokeWidth={2.5 * k} strokeLinecap="round" />
-      <path d={fond.metro} fill="none" stroke="#ffffff" strokeOpacity={existant} strokeWidth={4.5 * k} strokeLinecap="round" />
-      {traces.map((t, i) => (
-        <path key={`b${i}`} d={t.d} fill="none" stroke="#ffffff" strokeWidth={15 * k} strokeLinecap="round" strokeLinejoin="round" />
+    <div style={{ position: 'absolute', left: 0, top: 0, width: largeur, height: hauteur, display: 'flex', overflow: 'hidden' }}>
+      <svg width={largeur} height={hauteur} viewBox={`0 0 ${largeur} ${hauteur}`} style={{ position: 'absolute', left: 0, top: 0 }}>
+        <rect x={0} y={0} width={largeur} height={hauteur} fill={FOND} />
+        {plan.formes.map((f, i) =>
+          f.remplissage ? (
+            <path key={`p${i}`} d={f.d} fill={f.remplissage} fillOpacity={f.opacite} />
+          ) : (
+            <path
+              key={`p${i}`}
+              d={f.d}
+              fill="none"
+              stroke={f.trait}
+              strokeOpacity={f.opacite}
+              strokeWidth={f.epaisseur}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          ),
+        )}
+        <rect x={0} y={0} width={largeur} height={hauteur} fill={VOILE.couleur} fillOpacity={VOILE.opacite} />
+        {groupes.flatMap((groupe, g) => [
+          ...groupe.map((t, i) => (
+            <path
+              key={`ab${g}-${i}`}
+              d={t.morceaux.map((m) => chemin(m.map(p))).join('')}
+              fill="none"
+              stroke="#fff"
+              strokeWidth={t.bord * k}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          )),
+          ...groupe.map((t, i) => (
+            <path
+              key={`al${g}-${i}`}
+              d={t.morceaux.map((m) => chemin(m.map(p))).join('')}
+              fill="none"
+              stroke={t.couleur}
+              strokeWidth={t.largeur * k}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          )),
+        ])}
+        {points.flatMap((pt, i) => {
+          const rond = rondActuel(pt.genre, plan.zoom)
+          if (!rond) return []
+          const [x, y] = p(pt.pos)
+          if (x < -10 || y < -10 || x > largeur + 10 || y > hauteur + 10) return []
+          return [
+            <circle
+              key={`s${i}`}
+              cx={x}
+              cy={y}
+              r={rond.rayon * finesse}
+              fill="#fff"
+              stroke={rond.couleur}
+              strokeWidth={rond.cerne * finesse}
+            />,
+            ...(rond.centre ? [<circle key={`c${i}`} cx={x} cy={y} r={rond.centre * finesse} fill={rond.couleur} />] : []),
+          ]
+        })}
+        {traces.map((t, i) => (
+          <path
+            key={`tb${i}`}
+            d={t.morceaux.map((m) => chemin(m.map(p))).join('')}
+            fill="none"
+            stroke="#fff"
+            strokeWidth={8 * finesse}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        ))}
+        {traces.map((t, i) => (
+          <path
+            key={`tl${i}`}
+            d={t.morceaux.map((m) => chemin(m.map(p))).join('')}
+            fill="none"
+            stroke={t.couleur}
+            strokeWidth={4.5 * finesse}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        ))}
+        {traces.flatMap((t, i) =>
+          t.stations.map((a, j) => {
+            const [x, y] = p(a)
+            return (
+              <circle key={`ts${i}-${j}`} cx={x} cy={y} r={rayon * finesse} fill="#fff" stroke={t.couleur} strokeWidth={cerne * finesse} />
+            )
+          }),
+        )}
+      </svg>
+      {lieux.map((l) => (
+        <div
+          key={l.nom}
+          style={{
+            position: 'absolute',
+            left: l.xy[0] - 150,
+            top: l.xy[1] - 12,
+            width: 300,
+            height: 24,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: (l.grand ? 13 : 10.5) * finesse,
+            fontWeight: 900,
+            letterSpacing: (l.grand ? 1.3 : 1.05) * finesse,
+            color: '#85858e',
+            textShadow: '0 0 3px #f7f5f1, 0 0 3px #f7f5f1, 0 0 3px #f7f5f1',
+          }}
+        >
+          {l.nom.toUpperCase()}
+        </div>
       ))}
-      {traces.map((t, i) => (
-        <path
-          key={`c${i}`}
-          d={t.d}
-          fill="none"
-          stroke={teinte(t.couleur)}
-          strokeWidth={9 * k}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      ))}
-      {traces.flatMap((t, i) =>
-        (t.arrets ?? []).map(([lon, lat], j) => {
-          const [x, y] = xy(lon, lat)
-          return <circle key={`s${i}-${j}`} cx={x} cy={y} r={5.5 * k} fill="#ffffff" stroke={teinte(t.couleur)} strokeWidth={3.5 * k} />
-        }),
-      )}
-    </svg>
+      <div
+        style={{
+          position: 'absolute',
+          right: 10,
+          bottom: 8,
+          display: 'flex',
+          fontSize: 13,
+          fontWeight: 700,
+          color: 'rgba(27,27,31,0.55)',
+        }}
+      >
+        © OpenStreetMap
+      </div>
+    </div>
   )
 }
 
@@ -174,12 +287,18 @@ function Pastille({ ville, children }: { ville: Ville; children: string }) {
   )
 }
 
+/** La carte d'une affiche, à droite, pour des tracés donnés. */
+const carteAffiche = (ville: Ville, traces: Trace[]) =>
+  carteDe(ville, traces, { largeur: CARTE.largeur, hauteur: TAILLE.height, marges: MARGES_AFFICHE, finesse: 1.5, noms: true })
+
 /** L'affiche commune : la couleur du réseau, la carte à droite, et le texte par-dessus un dégradé. */
-function Affiche({ ville, traces, discret, children }: { ville: Ville; traces: Trace[]; discret?: boolean; children: ReactNode }) {
+function Affiche({ ville, carte, children }: { ville: Ville; carte: ReactElement; children: ReactNode }) {
   const c = ville.couleurs.principale
   return (
     <div style={{ width: '100%', height: '100%', display: 'flex', position: 'relative', background: c, fontFamily: 'Figtree' }}>
-      <Carte ville={ville} traces={traces} discret={discret} />
+      <div style={{ position: 'absolute', left: CARTE.x, top: 0, width: CARTE.largeur, height: TAILLE.height, display: 'flex' }}>
+        {carte}
+      </div>
       <div
         style={{
           position: 'absolute',
@@ -252,14 +371,15 @@ function tracesCatalogue(ville: Ville): Trace[] {
     l: [],
     f: {} as PartieCompacte['f'],
   }
-  return cheminsReseau(DONNEES[ville.id].projets, partie, ville).map((t) => ({ d: t.d, couleur: t.couleur }))
+  return tracesDuReseau(DONNEES[ville.id].projets, partie, ville.latitude)
 }
 
 /** L'image de l'accueil d'un réseau : ce qu'on y fait, avec l'argent disponible et le réseau actuel. */
-export function imageAccueil(ville: Ville) {
+export async function imageAccueil(ville: Ville) {
   const projets = nombreProjets(ville.id)
+  const carte = await carteAffiche(ville, tracesCatalogue(ville))
   return rendre(
-    <Affiche ville={ville} traces={tracesCatalogue(ville)}>
+    <Affiche ville={ville} carte={carte}>
       <Surtitre>{`${MARQUE}, ${ville.nom}`}</Surtitre>
       <div style={{ display: 'flex', flexDirection: 'column' }}>
         <Titre marge={0}>{`Construisez le réseau ${ville.reseau} de 2038.`}</Titre>
@@ -278,11 +398,12 @@ export function imageAccueil(ville: Ville) {
 }
 
 /** L'accueil lyonnais montre en plus les projets du catalogue sur sa carte. */
-export function imageAccueilLyon() {
+export async function imageAccueilLyon() {
   const ville = VILLES.lyon
   const projets = nombreProjets('lyon')
+  const carte = await carteAffiche(ville, tracesCatalogue(ville))
   return rendre(
-    <Affiche ville={ville} traces={tracesCatalogue(ville)}>
+    <Affiche ville={ville} carte={carte}>
       <Surtitre>{`${MARQUE}, ${ville.nom}`}</Surtitre>
       <div style={{ display: 'flex', flexDirection: 'column' }}>
         <Titre marge={0}>{`Construisez le réseau ${ville.reseau} de 2038.`}</Titre>
@@ -312,10 +433,11 @@ const Chiffre = ({ valeur, legende }: { valeur: string; legende: string }) => (
 const CHANTIERS_COUTS = 53
 
 /** L'image de la page qui explique les calculs d'un réseau. */
-export function imageMethode(ville: Ville) {
+export async function imageMethode(ville: Ville) {
   const total = ville.budget.total.montants
+  const carte = await carteAffiche(ville, [])
   return rendre(
-    <Affiche ville={ville} traces={[]} discret>
+    <Affiche ville={ville} carte={carte}>
       <Surtitre>{`${MARQUE}, ${ville.nom}`}</Surtitre>
       <Titre marge={0}>Comment nous calculons votre budget, vos coûts et vos voyageurs</Titre>
       <Rangee>
@@ -346,16 +468,9 @@ export interface ReseauApercu {
 }
 
 /** L'image d'un réseau : sa carte, son titre, les voyageurs qu'il gagne et ce qu'il coûte. */
-export function imageReseau(ville: Ville, r: ReseauApercu) {
-  const traces: Trace[] = [
-    ...cheminsReseau(DONNEES[ville.id].projets, { ...r.partie, l: [] }, ville),
-    // Les points de passage guident le tracé sans être des stations : pas de rond pour eux.
-    ...r.partie.l.map((l) => ({
-      d: cadreMiniature(ville).chemin([dessinLigne(l.m, l.a, ville.latitude, l.b === 1)]),
-      couleur: couleurLigne(l.m as ModeLigne, l.c),
-      arrets: l.a.filter((_, i) => stationsDuTrace(l.a.length, l.p)[i]),
-    })),
-  ]
+export async function imageReseau(ville: Ville, r: ReseauApercu) {
+  // Les points de passage guident le tracé sans être des stations : pas de rond pour eux.
+  const carte = await carteAffiche(ville, tracesDuReseau(DONNEES[ville.id].projets, r.partie, ville.latitude))
   const lignes = r.partie.l.length
   const projets = r.partie.c.length
   const contenu = [
@@ -365,7 +480,7 @@ export function imageReseau(ville: Ville, r: ReseauApercu) {
     .filter(Boolean)
     .join(' et ')
   return rendre(
-    <Affiche ville={ville} traces={traces}>
+    <Affiche ville={ville} carte={carte}>
       <div style={{ display: 'flex', flexDirection: 'column' }}>
         <Surtitre>{`${MARQUE}, ${ville.nom} en ${horizon(mandatsDe(r.partie))}${r.libre ? ', jeu libre' : ''}`}</Surtitre>
         <Titre>{r.titre}</Titre>
@@ -396,12 +511,20 @@ export interface Vitrine {
   partie: PartieCompacte
 }
 
-/** Une petite carte de réseau publié, dans sa couleur, pour la vitrine des réseaux publiés. */
-function CarteVitrine({ v, rotation }: { v: Vitrine; rotation: number }) {
+/** La carte d'un réseau de la vitrine, sur le plan comme dans le jeu. */
+const carteVitrine = (v: Vitrine) => {
   const ville = VILLES[v.ville]
-  const traces = cheminsReseau(DONNEES[ville.id].projets, v.partie, ville)
-  const fond = cheminsFond(DONNEES[ville.id].fond, ville)
-  const cadreBase = cadreMiniature(ville).viewBox
+  return carteDe(ville, tracesDuReseau(DONNEES[ville.id].projets, v.partie, ville.latitude), {
+    largeur: 288,
+    hauteur: 250,
+    marges: { top: 14, right: 14, bottom: 14, left: 14 },
+    finesse: 1,
+  })
+}
+
+/** Une petite carte de réseau publié, pour la vitrine des réseaux publiés : sa carte, son titre et ses voyageurs. */
+function CarteVitrine({ v, carte, rotation }: { v: Vitrine; carte: ReactElement; rotation: number }) {
+  const ville = VILLES[v.ville]
   return (
     <div
       style={{
@@ -418,25 +541,7 @@ function CarteVitrine({ v, rotation }: { v: Vitrine; rotation: number }) {
         boxShadow: '0 20px 50px rgba(0,0,0,0.35)',
       }}
     >
-      <svg width={288} height={250} viewBox={cadreBase} preserveAspectRatio="xMidYMid slice">
-        <path d={fond.mer} fill="#ffffff" fillOpacity={0.14} fillRule="evenodd" />
-        <path d={fond.fleuves} fill="none" stroke="#ffffff" strokeOpacity={0.2} strokeWidth={9} strokeLinecap="round" />
-        <path d={fond.metro} fill="none" stroke="#ffffff" strokeOpacity={0.35} strokeWidth={4} strokeLinecap="round" />
-        {traces.map((t, i) => (
-          <path key={`b${i}`} d={t.d} fill="none" stroke="#ffffff" strokeWidth={16} strokeLinecap="round" strokeLinejoin="round" />
-        ))}
-        {traces.map((t, i) => (
-          <path
-            key={`c${i}`}
-            d={t.d}
-            fill="none"
-            stroke={ecart(t.couleur, ville.couleurs.principale) < 90 ? ENCRE : t.couleur}
-            strokeWidth={10}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        ))}
-      </svg>
+      <div style={{ position: 'relative', display: 'flex', width: 288, height: 250 }}>{carte}</div>
       <div style={{ display: 'flex', flexDirection: 'column', padding: '14px 20px', color: '#ffffff' }}>
         <div style={{ display: 'flex', fontSize: 22, fontWeight: 900, lineHeight: 1.1, maxHeight: 50, overflow: 'hidden' }}>{v.titre}</div>
         <div style={{ display: 'flex', fontSize: 32, fontWeight: 900, letterSpacing: -1, marginTop: 6 }}>{`+${nombre(v.voyageurs)}`}</div>
@@ -447,8 +552,9 @@ function CarteVitrine({ v, rotation }: { v: Vitrine; rotation: number }) {
 }
 
 /** L'image de la page des réseaux publiés : les plus soutenus en vitrine, et combien il y en a. */
-export function imageCommunaute(vitrine: Vitrine[], total: number) {
+export async function imageCommunaute(vitrine: Vitrine[], total: number) {
   const villes = new Set(vitrine.map((v) => v.ville)).size
+  const cartes = await Promise.all(vitrine.map(carteVitrine))
   const rotations = [-7, 3, 9]
   return rendre(
     <div style={{ width: '100%', height: '100%', display: 'flex', background: ENCRE, fontFamily: 'Figtree', color: '#ffffff' }}>
@@ -472,7 +578,7 @@ export function imageCommunaute(vitrine: Vitrine[], total: number) {
       </div>
       <div style={{ display: 'flex', flex: 1, alignItems: 'center', justifyContent: 'center', paddingRight: 30 }}>
         {vitrine.length > 0
-          ? vitrine.map((v, i) => <CarteVitrine key={i} v={v} rotation={rotations[i] ?? 0} />)
+          ? vitrine.map((v, i) => <CarteVitrine key={i} v={v} carte={cartes[i]!} rotation={rotations[i] ?? 0} />)
           : (['lyon', 'toulouse', 'marseille'] as IdVille[]).map((id, i) => (
               <div
                 key={id}
