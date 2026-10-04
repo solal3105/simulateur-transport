@@ -5,8 +5,7 @@ import { MARQUE } from '@/lib/villes'
 
 export const metadata: Metadata = {
   title: `Nouveautés | ${MARQUE}`,
-  description:
-    'Ce qui change dans le Simulateur transport, mise en ligne après mise en ligne, avec les bugs corrigés grâce à vos signalements.',
+  description: `Ce qui change dans ${MARQUE}, mise en ligne après mise en ligne, avec les bugs corrigés grâce à vos signalements.`,
 }
 
 type Groupe = { titre: 'Nouveau' | 'Amélioré' | 'Corrigé' | 'Retiré'; points: string[] }
@@ -22,13 +21,14 @@ const VERSIONS: Version[] = [
   {
     iso: '2026-10-05',
     date: '5 octobre 2026',
-    titre: 'Des vidéos de votre réseau, et des images sur le plan',
+    titre: 'Le jeu s’appelle Prochaine ligne, et votre réseau a sa vidéo',
     texte:
-      'Vous pouvez télécharger la vidéo de votre réseau qui se construit, et toutes les images de réseau montrent le plan OpenStreetMap avec le réseau actuel.',
+      'Le Simulateur transport s’appelle maintenant Prochaine ligne et a un nouveau logo. Vous pouvez aussi télécharger la vidéo de votre réseau qui se construit, et toutes les images de réseau montrent le plan OpenStreetMap avec le réseau actuel.',
     groupes: [
       {
         titre: 'Nouveau',
         points: [
+          'Le jeu porte le même nom à Lyon, à Toulouse, à Aix-Marseille, à Nice et en Île-de-France. Son logo montre une nouvelle ligne qui croise une ligne existante à une station, dans la couleur du réseau où vous jouez. Vos parties, vos réseaux publiés et les liens que vous avez déjà partagés ne changent pas.',
           'Depuis le bilan de votre partie et depuis la page d’un réseau publié, « Télécharger la vidéo » prépare une vidéo d’une dizaine de secondes : le réseau se construit année par année sur le plan, pendant que le compteur des voyageurs monte. Elle est au format story sur un téléphone, en paysage sur un ordinateur, et se publie telle quelle sur les réseaux sociaux.',
         ],
       },

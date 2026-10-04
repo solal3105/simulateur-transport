@@ -5,8 +5,8 @@ const SITE = 'https://tcl-2040.com'
 
 /**
  * La description du jeu lisible par les moteurs de recherche (schema.org), sur l'accueil de chaque réseau. L'accueil
- * lyonnais, à la racine, décrit aussi le site lui-même et le nom sous lequel on le connaît. Aucun éditeur n'est nommé :
- * les mentions légales le gardent anonyme.
+ * lyonnais, à la racine, décrit aussi le site lui-même et les noms sous lesquels on l'a d'abord connu. Aucun éditeur
+ * n'est nommé : les mentions légales le gardent anonyme.
  */
 export function DonneesStructurees({ ville }: { ville: IdVille }) {
   const v = VILLES[ville]
@@ -29,7 +29,7 @@ export function DonneesStructurees({ ville }: { ville: IdVille }) {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: MARQUE,
-    alternateName: 'TCL 2040',
+    alternateName: ['Simulateur transport', 'TCL 2040'],
     url: `${SITE}/`,
     inLanguage: 'fr',
   }

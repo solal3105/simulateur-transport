@@ -4,6 +4,8 @@ import { clsx } from 'clsx'
 import Link from 'next/link'
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode, type Ref } from 'react'
 
+import { MARQUE } from '@/lib/villes'
+
 const TRACES = {
   fleche: 'M5 12h14M13 6l6 6-6 6',
   retour: 'M19 12H5M11 6l-6 6 6 6',
@@ -369,14 +371,33 @@ export function Jauge({
   )
 }
 
+/**
+ * Le symbole du site : une nouvelle ligne, dans la couleur du réseau joué, croise à une station une ligne existante, en
+ * gris, puis file vers le bord. Sur la couleur du réseau (`inverse`), le carré est blanc ; sur un fond clair, il est
+ * noir. Hors de tout réseau, la nouvelle ligne est blanche sur le carré noir (app/icon.svg). Les images d'aperçu en ont
+ * leur propre copie (lib/apercus.tsx) : toutes suivent ce dessin.
+ */
 export function Logo({ taille = 36, inverse }: { taille?: number; inverse?: boolean }) {
   return (
-    <div
-      className={clsx('grid shrink-0 place-items-center', inverse ? 'bg-white text-rouge' : 'bg-rouge text-white')}
-      style={{ width: taille, height: taille, borderRadius: taille * 0.3 }}
-    >
-      <Icone nom="tram" taille={Math.round(taille * 0.58)} epaisseur={2.2} />
-    </div>
+    <span className="block shrink-0 overflow-hidden" style={{ width: taille, height: taille, borderRadius: taille * 0.24 }}>
+      <svg viewBox="0 0 100 100" width={taille} height={taille} aria-hidden className="block">
+        <rect width="100" height="100" className={inverse ? 'fill-white' : 'fill-encre'} />
+        <path d="M0 58H100" strokeWidth="10" stroke={inverse ? '#c4c2ba' : '#5a5953'} />
+        <path d="M22 105V86L50 58L74 34H105" strokeWidth="13" strokeLinejoin="round" fill="none" className="stroke-rouge" />
+        <circle cx="50" cy="58" r="10" strokeWidth="3.5" className="fill-white stroke-encre" />
+      </svg>
+    </span>
+  )
+}
+
+/** Le nom du site sur deux lignes, tel qu'il s'écrit à côté du symbole ; la taille du texte vient de `className`. */
+export function NomDuSite({ className }: { className?: string }) {
+  const [premier, ...suite] = MARQUE.split(' ')
+  return (
+    <span className={clsx('flex flex-col leading-[0.9] font-black tracking-[-0.02em]', className)}>
+      <span>{premier}</span>
+      <span>{suite.join(' ')}</span>
+    </span>
   )
 }
 

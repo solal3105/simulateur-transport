@@ -1,7 +1,6 @@
 'use client'
 
-import { Bouton, BoutonLien, Logo } from '@/components/ui'
-import { MARQUE } from '@/lib/villes'
+import { Bouton, BoutonLien, Logo, NomDuSite } from '@/components/ui'
 
 /**
  * L'écran qui remplace une page plantée, à la place de celui de Next.js, en anglais et tout noir. La partie est
@@ -15,7 +14,7 @@ export default function PagePlantee() {
       <div className="mx-auto flex min-h-dvh max-w-[640px] flex-col gap-5 px-6 pt-5 pb-10 lg:pt-10">
         <div className="flex items-center gap-2.5">
           <Logo taille={38} inverse />
-          <span className="text-[15px] font-extrabold lg:text-[17px]">{MARQUE}</span>
+          <NomDuSite className="text-[15px] lg:text-[17px]" />
         </div>
         <h1 className="mt-6 text-[40px] leading-[0.95] font-black tracking-[-0.03em] lg:text-[56px]">La page s’est arrêtée.</h1>
         <p className="max-w-[500px] text-base leading-relaxed font-medium lg:text-[18px]">

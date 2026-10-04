@@ -14,7 +14,7 @@ export function metadonnees(id: IdVille): Metadata {
   return {
     title: ville.titrePage,
     description,
-    openGraph: { title: ville.titrePage, description, locale: 'fr_FR' },
+    openGraph: { title: ville.titrePage, description, locale: 'fr_FR', siteName: MARQUE },
     twitter: { card: 'summary_large_image', title: ville.titrePage, description },
   }
 }
@@ -34,7 +34,7 @@ export function metadonneesMethode(id: IdVille): Metadata {
   return {
     title: titre,
     description,
-    openGraph: { title: titre, description, locale: 'fr_FR' },
+    openGraph: { title: titre, description, locale: 'fr_FR', siteName: MARQUE },
     twitter: { card: 'summary_large_image', title: titre, description },
   }
 }
@@ -47,7 +47,7 @@ export function metadonneesCommunaute(id: IdVille): Metadata {
   return {
     title: titre,
     description,
-    openGraph: { title: titre, description, locale: 'fr_FR' },
+    openGraph: { title: titre, description, locale: 'fr_FR', siteName: MARQUE },
     twitter: { card: 'summary_large_image', title: titre, description },
   }
 }

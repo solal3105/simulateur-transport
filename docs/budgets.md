@@ -60,7 +60,7 @@ Si une adresse officielle refuse les liens directs, comme celles des PDF d'Île-
 
 La recherche d'une nouvelle ville part de ce texte, complété entre crochets :
 
-> Tu fais une recherche documentaire pour un jeu citoyen sur les transports publics (le « Simulateur transport »), dans lequel le joueur dirige les investissements de transport de [autorité organisatrice] sur [territoire du jeu] pendant deux mandats de six ans (2026-2032 et 2032-2038). Le budget du joueur est l'investissement prévu, moins ce qui reste à payer sur les projets décidés que la carte dessine comme existants ([liste des lignes dessinées]), moins le renouvellement des bus et des lignes existantes.
+> Tu fais une recherche documentaire pour un jeu citoyen sur les transports publics (« Prochaine ligne »), dans lequel le joueur dirige les investissements de transport de [autorité organisatrice] sur [territoire du jeu] pendant deux mandats de six ans (2026-2032 et 2032-2038). Le budget du joueur est l'investissement prévu, moins ce qui reste à payer sur les projets décidés que la carte dessine comme existants ([liste des lignes dessinées]), moins le renouvellement des bus et des lignes existantes.
 >
 > Donne, avec une source officielle pour chaque chiffre (adresse et page du PDF) :
 >

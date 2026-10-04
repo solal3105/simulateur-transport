@@ -8,7 +8,7 @@ import { communauteActive } from '@/lib/communaute'
 import { useJeu } from '@/lib/store'
 import { adresseAccueil, adresseMethode, adresseReseaux, MARQUE, type IdVille } from '@/lib/villes'
 
-import { Icone, Logo } from './ui'
+import { Icone, Logo, NomDuSite } from './ui'
 
 /** La page du site où l'on se trouve, soulignée dans la barre. */
 export type PageSite = 'accueil' | 'reseaux' | 'methode' | 'autre'
@@ -33,7 +33,8 @@ export function BarreSite({ ville, page }: { ville?: IdVille; page: PageSite }) 
     <div className="flex items-center justify-between gap-2">
       <Link href={adresseAccueil(reseau)} className="flex min-w-0 items-center gap-2.5" aria-label={`${MARQUE}, accueil`}>
         <Logo taille={34} inverse />
-        <span className="hidden truncate text-[15px] font-extrabold sm:block lg:text-[17px]">{MARQUE}</span>
+        {/* Sur un téléphone étroit, le nom ne tient à côté des trois boutons que sur l'accueil, qui n'a pas « Jouer ». */}
+        <NomDuSite className={clsx('text-[14px] lg:text-[16px]', page !== 'accueil' && 'max-[419px]:hidden')} />
       </Link>
       <nav aria-label="Pages du site" className="flex shrink-0 items-center gap-0.5 lg:gap-1">
         {communauteActive ? (

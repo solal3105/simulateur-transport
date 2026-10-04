@@ -1,6 +1,6 @@
-# Simulateur transport
+# Prochaine ligne
 
-Un jeu pour comprendre l'arbitrage budgétaire des transports publics, né à Lyon sous le nom de Simulateur TCL. Le joueur dirige les transports de la Métropole de Lyon pendant deux mandats, de 2026 à 2038, avec 1 940 M€ par mandat. Il choisit parmi 22 projets réels de métro, de tram et de bus, trouve l'argent qui manque en jouant sur les tarifs, et peut tracer sa propre ligne. Son score est le nombre de voyageurs gagnés par jour.
+Un jeu pour comprendre l'arbitrage budgétaire des transports publics, né à Lyon sous le nom de Simulateur TCL, puis appelé Simulateur transport. Le joueur dirige les transports de la Métropole de Lyon pendant deux mandats, de 2026 à 2038, avec 1 940 M€ par mandat. Il choisit parmi 22 projets réels de métro, de tram et de bus, trouve l'argent qui manque en jouant sur les tarifs, et peut tracer sa propre ligne. Son score est le nombre de voyageurs gagnés par jour.
 
 Le jeu se joue sur cinq réseaux, chacun sur le territoire de son autorité organisatrice et dans ses couleurs : TCL (Métropole de Lyon, `/`), Tisséo (agglomération toulousaine, `/toulouse`), Aix-Marseille-Provence (`/marseille`), Lignes d'Azur (métropole Nice Côte d'Azur, `/nice`) et Île-de-France Mobilités (toute l'Île-de-France, `/ile-de-france`). Hors de Lyon, il n'y a pas encore de catalogue de projets : le joueur trace toutes ses lignes. Son budget est l'investissement prévu, moins ce que demandent les projets déjà décidés, les bus et les lignes existantes, avec une source pour chaque chiffre, et ses leviers de financement sont calculés à partir des recettes réelles de son réseau : voir `docs/budgets.md`.
 
@@ -30,6 +30,8 @@ Le budget de chaque mandat vient de `lib/budgets/<réseau>.ts`, avec ses sources
 Le bilan permet aussi de publier son réseau dans la communauté, sous un pseudo et sans compte. Les réseaux publiés se consultent sur `/communaute`, chacun a sa page `/reseau/<identifiant>`, et chacun peut les soutenir, les signaler ou partir d'eux pour sa partie. La communauté repose sur Supabase ; son fonctionnement est décrit dans `docs/communaute.md`. Sans les deux réglages de `.env.example`, le jeu tourne sans elle.
 
 Le score est le nombre de voyageurs gagnés par jour. Pour une ligne tracée par le joueur, seuls comptent les voyageurs qui vivent ou travaillent loin d'un tram ou d'un métro existant.
+
+Le symbole du jeu et l'écriture de son nom suivent les règles de `PRODUCT.md` ; ils sont dessinés dans `components/ui.tsx` (`Logo` et `NomDuSite`), dans `app/icon.svg` pour l'icône du site, et dans `lib/apercus.tsx` pour les images qui accompagnent les liens.
 
 Sur la carte, chaque mode a sa couleur (métro, tramway, bus rapide, téléphérique, bateau), une modernisation prend la couleur de la ligne modernisée, et le réseau actuel reste en gris. Les couleurs sont définies dans `lib/couleurs.ts`.
 
