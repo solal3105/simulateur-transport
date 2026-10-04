@@ -273,3 +273,37 @@
     transition-duration: 0.01ms !important;
   }
 }
+/* Le curseur de la frise de construction : la ligne du temps est dessinée à part, seul le bouton du curseur se voit. */
+.frise::-webkit-slider-runnable-track {
+  height: 48px;
+  background: transparent;
+}
+.frise::-moz-range-track {
+  background: transparent;
+}
+.frise::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 13px;
+  border-radius: 999px;
+  background: #fff;
+  border: 3.5px solid var(--color-encre);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.2);
+}
+.frise::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: #fff;
+  border: 3.5px solid var(--color-encre);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.2);
+}
+.frise:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid var(--color-rouge);
+  outline-offset: 2px;
+}
+.frise:focus-visible::-moz-range-thumb {
+  outline: 3px solid var(--color-rouge);
+  outline-offset: 2px;
+}

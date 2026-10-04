@@ -7,11 +7,11 @@ import { communauteActive, lireReseau } from '@/lib/communaute'
 import { lirePartie, type PartiePartagee } from '@/lib/lien'
 import { useJeu } from '@/lib/store'
 
-import { Bilan } from '../ecrans/Bilan'
 import { EntreeAcces } from '../ecrans/EntreeAcces'
 import { BoutonLien } from '../ui'
 import { EnteteCommunaute } from './Communaute'
-import type { Publication } from './EnTetePublication'
+import { PageReseau } from './PageReseau'
+import type { Publication } from './Publication'
 
 type Etat = { partie: PartiePartagee; publication: Publication } | 'introuvable' | 'erreur' | null
 
@@ -56,7 +56,7 @@ export function ReseauPage({ id }: { id: string }) {
   if (etat && typeof etat === 'object') {
     return (
       <>
-        <Bilan partage={etat.partie} publication={etat.publication} quitter={() => router.push('/')} />
+        <PageReseau partie={etat.partie} publication={etat.publication} />
         <EntreeAcces />
       </>
     )
