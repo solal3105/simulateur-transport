@@ -6,14 +6,14 @@ import { useCallback, useMemo, useState } from 'react'
 
 import { exigerAcces } from '@/lib/acces'
 import { libre as libreDuMandat } from '@/lib/budget'
-import { catalogueDe, debutMandat, finMandat, horizon, MANDATS_MAX, mandatsJoues, PROJETS } from '@/lib/catalogue'
-import { couleurLigne, couleurOuverture, couleurProjet } from '@/lib/couleurs'
+import { catalogueDe, debutMandat, finMandat, horizon, MANDATS_MAX, mandatsJoues } from '@/lib/catalogue'
+import { couleurOuverture } from '@/lib/couleurs'
 import { enLettres, n, nombreEnLettres, ordinal } from '@/lib/format'
 import { bilanMandat, leviersDu, ouvertures, resoudre, resumer, totauxCatalogue } from '@/lib/regles'
 import { communauteActive, compterReprise } from '@/lib/communaute'
 import { lienDePartage, type PartiePartagee } from '@/lib/lien'
 import { objectifs } from '@/lib/objectifs'
-import { partagerImage } from '@/lib/partage'
+import { formatDeLEcran, useFabrique, type Fichier } from '@/lib/partage'
 import { useJeu, useVille } from '@/lib/store'
 import { adresseAccueil, adresseReseaux, ID_VILLES, MARQUE, VILLES, type Ville } from '@/lib/villes'
 
@@ -94,8 +94,30 @@ export function Bilan({ partage, quitter }: { partage?: PartiePartagee; quitter?
     }
   }, [avecTrace, chantiers, lignes, leviers, ville, mandats])
 
+  // L'image et la vidéo du réseau, à publier sur les réseaux sociaux.
+  const fabrique = useFabrique(`Mon réseau ${ville.reseau} en ${fin}`)
+  const fabriquer = (quoi: Fichier) =>
+    void fabrique.lancer(
+      quoi,
+      {
+        partie: { ville: ville.id, libre, chantiers, lignes },
+        fin,
+        titre: `Mon réseau ${ville.reseau.replaceAll(' ', '\u00a0')} en\u00a0${fin}`,
+        voyageurs: resultat.voyageurs,
+        contenu: ville.catalogue
+          ? [projetsSur(resultat.projetsRetenus, avecTrace.length), lignes.length ? lignesTracees(lignes.length) : null]
+              .filter(Boolean)
+              .join(', ')
+          : lignesTracees(lignes.length),
+        equilibre: resultat.equilibre,
+        adresse: window.location.host,
+      },
+      formatDeLEcran(),
+    )
+
   // Le lien contient toute la partie : qui l'ouvre voit ce réseau se construire, sans compte ni serveur.
   const copierLien = async () => {
+    fabrique.effacer()
     const url = partage ? window.location.href : await lienDePartage({ ville: ville.id, libre, mandats, chantiers, lignes, leviers })
     if (navigator.share && window.innerWidth < 1024) {
       try {
@@ -111,36 +133,6 @@ export function Bilan({ partage, quitter }: { partage?: PartiePartagee; quitter?
     } catch {
       setEnvoi('La copie n’a pas fonctionné. Vous pouvez copier l’adresse de la page après l’avoir ouverte.')
     }
-  }
-
-  const partager = async (format: 'story' | 'paysage') => {
-    setEnvoi('Préparation de l’image')
-    const traces = new Map(
-      chantiers.flatMap((c) => {
-        const trace = PROJETS.get(c.id)?.trace
-        return trace ? [[trace, couleurProjet(c.id, c)] as [string, string]] : []
-      }),
-    )
-    const message = await partagerImage(
-      {
-        ville,
-        annee: fin,
-        voyageurs: resultat.voyageurs,
-        contenu: ville.catalogue
-          ? [projetsSur(resultat.projetsRetenus, avecTrace.length), lignes.length ? lignesTracees(lignes.length) : null]
-              .filter(Boolean)
-              .join(', ')
-          : lignesTracees(lignes.length),
-        equilibre: resultat.equilibre,
-        libre,
-        traces,
-        lignes: lignes.map((l) => ({ arrets: l.arrets, couleur: couleurLigne(l.mode, l.couleur) })),
-        adresse: window.location.host,
-      },
-      format,
-      `Mon réseau ${ville.reseau} en ${fin}`,
-    )
-    setEnvoi(message)
   }
 
   // Le réseau se construit sous les yeux du joueur, de 2026 à la dernière ouverture.
@@ -343,17 +335,25 @@ export function Bilan({ partage, quitter }: { partage?: PartiePartagee; quitter?
               </Bouton>
             )
           ) : null}
+          <Bouton genre={partage || communauteActive ? 'contour' : 'rouge'} icone="partager" onClick={copierLien}>
+            {partage ? 'Copier le lien de ce réseau' : 'Partager le lien de mon réseau'}
+          </Bouton>
           <div className="grid gap-2 sm:grid-cols-2">
-            <Bouton genre={partage || communauteActive ? 'contour' : 'rouge'} icone="partager" onClick={copierLien}>
-              {partage ? 'Copier le lien de ce réseau' : 'Partager le lien de mon réseau'}
-            </Bouton>
-            <Bouton genre="contour" icone="telecharger" onClick={() => partager(window.innerWidth < 1024 ? 'story' : 'paysage')}>
+            <Bouton genre="contour" icone="telecharger" disabled={fabrique.occupe} onClick={() => fabriquer('image')}>
               Télécharger l’image
+            </Bouton>
+            <Bouton genre="contour" icone="lecture" disabled={fabrique.occupe} onClick={() => fabriquer('video')}>
+              Télécharger la vidéo
             </Bouton>
           </div>
           <p aria-live="polite" className="min-h-5 text-center text-[13px] font-semibold text-gris">
-            {envoi ?? ''}
+            {fabrique.message ?? envoi ?? ''}
           </p>
+          {fabrique.envoyer ? (
+            <Bouton genre="rouge" icone="partager" onClick={fabrique.envoyer}>
+              Partager
+            </Bouton>
+          ) : null}
           {partage ? (
             <Bouton genre="contour" icone="fleche" onClick={quitterPartage}>
               {aUnePartie ? 'Reprendre ma partie' : 'Commencer ma propre partie'}

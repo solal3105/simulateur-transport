@@ -120,6 +120,10 @@ export default function Page() {
             l’IGN, les habitants et les emplois de l’INSEE. La police est Figtree, sous licence libre SIL Open Font License.
           </p>
           <p>
+            Les vidéos de réseau sont fabriquées dans votre navigateur avec Mediabunny, sous licence libre Mozilla Public License 2.0, dont
+            le code source est publié sur github.com/Vanilagy/mediabunny.
+          </p>
+          <p>
             Pour afficher le plan, votre navigateur le demande à OpenFreeMap, et les photographies aériennes à l’IGN quand vous les
             choisissez : comme tout service en ligne, ils reçoivent l’adresse de votre connexion.
           </p>
@@ -129,8 +133,8 @@ export default function Page() {
           <p>
             Le code, les textes et les données du jeu, comme les catalogues de projets, les budgets et le calcul des voyageurs, sont
             protégés. Vous ne pouvez pas les copier, les adapter à une autre ville ou les republier sans notre accord écrit. Pour le
-            demander, écrivez-nous avec le bouton en haut de cette page. Jouer, partager un lien ou citer un chiffre en donnant la
-            source reste libre.
+            demander, écrivez-nous avec le bouton en haut de cette page. Jouer, partager un lien ou citer un chiffre en donnant la source
+            reste libre.
           </p>
         </Section>
       </div>

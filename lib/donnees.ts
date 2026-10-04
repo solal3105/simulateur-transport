@@ -28,6 +28,7 @@ type Traces = Pick<Donnees, 'fond' | 'projets'>
 
 const promesses = new Map<IdVille, Promise<Donnees>>()
 const promessesTraces = new Map<IdVille, Promise<Traces>>()
+const promessesReseau = new Map<IdVille, Promise<ReseauActuel | null>>()
 
 /** L'adresse d'un fichier de données : public/data pour Lyon, public/data/<ville> pour les autres. */
 export const adresseDonnees = (ville: IdVille, nom: string) => {
@@ -62,6 +63,11 @@ export function chargerTraces(ville: IdVille) {
   })
 }
 
+/** Le réseau actuel ligne par ligne, seul : de quoi le dessiner sur un aperçu ou une image. Null si le fichier manque. */
+export function chargerReseau(ville: IdVille) {
+  return memoriser(promessesReseau, ville, () => lire<ReseauActuel>(ville, 'lignes').catch(() => null))
+}
+
 export function chargerDonnees(ville: IdVille) {
   return memoriser(promesses, ville, async () => {
     const [{ fond, projets }, carreauxBruts, arrets, lieux, relief, reseau] = await Promise.all([
@@ -72,7 +78,7 @@ export function chargerDonnees(ville: IdVille) {
       // Sans relief relevé, le coût ne compte que la voie et les stations.
       lire<ReliefBrut>(ville, 'relief').catch(() => null),
       // Sans les lignes une par une, la carte montre le réseau actuel sans le nom de ses stations.
-      lire<ReseauActuel>(ville, 'lignes').catch(() => null),
+      chargerReseau(ville),
     ])
     const terrain = relief ? preparerTerrain(relief, fleuvesDe(fond)) : undefined
     const carreaux = preparerCarreaux(carreauxBruts, arrets, VILLES[ville], terrain)

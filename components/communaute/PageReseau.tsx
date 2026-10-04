@@ -9,11 +9,11 @@ import { useEffect, useMemo, useState } from 'react'
 import { exigerAcces } from '@/lib/acces'
 import { libre as libreDuMandat } from '@/lib/budget'
 import { catalogueDe, debutMandat, horizon, mandatsJoues, PROJETS } from '@/lib/catalogue'
-import { couleurLigne, couleurOuverture, couleurProjet } from '@/lib/couleurs'
+import { couleurOuverture } from '@/lib/couleurs'
 import { de, enLettres, n, nombreEnLettres } from '@/lib/format'
 import type { PartiePartagee } from '@/lib/lien'
 import { objectifs } from '@/lib/objectifs'
-import { partagerImage } from '@/lib/partage'
+import { formatDeLEcran, useFabrique, type Fichier } from '@/lib/partage'
 import { coutDeLigne, ouvertures, resoudre, resumer } from '@/lib/regles'
 import { useJeu } from '@/lib/store'
 import { adresseAccueil, adresseReseaux, MARQUE, VILLES } from '@/lib/villes'
@@ -468,10 +468,10 @@ function Gestes({
   )
   const [message, setMessage] = useState<string | null>(null)
   const [partageOuvert, setPartageOuvert] = useState(false)
-  const avis = message ?? soutien.erreur ?? reprise.erreur
 
   const adresse = () => adresseReseau(publication.id)
   const copier = async () => {
+    fabrique.effacer()
     try {
       await navigator.clipboard.writeText(adresse())
       setMessage('Lien copié. Qui l’ouvre verra ce réseau se construire, année par année.')
@@ -488,41 +488,35 @@ function Gestes({
     }
     setPartageOuvert(false)
   }
-  const telecharger = async () => {
-    const c = image
+  // L'image et la vidéo du réseau, à publier sur les réseaux sociaux.
+  const fabrique = useFabrique(publication.titre)
+  const fabriquer = (quoi: Fichier) => {
     setPartageOuvert(false)
-    setMessage('Préparation de l’image')
-    const traces = new Map(
-      partie.chantiers.flatMap((ch) => {
-        const trace = PROJETS.get(ch.id)?.trace
-        return trace ? [[trace, couleurProjet(ch.id, ch)] as [string, string]] : []
-      }),
-    )
+    setMessage(null)
     const lignesTracees = partie.lignes.length
     const contenu = [
-      ville.catalogue ? `${c.projetsRetenus} projet${c.projetsRetenus > 1 ? 's' : ''} sur ${c.avecTrace}` : '',
+      ville.catalogue ? `${image.projetsRetenus} projet${image.projetsRetenus > 1 ? 's' : ''} sur ${image.avecTrace}` : '',
       lignesTracees ? `${lignesTracees} ligne${lignesTracees > 1 ? 's' : ''} tracée${lignesTracees > 1 ? 's' : ''}` : '',
     ]
       .filter(Boolean)
       .join(', ')
-    setMessage(
-      await partagerImage(
-        {
-          ville,
-          annee: fin,
-          voyageurs: c.voyageurs,
-          contenu,
-          equilibre: c.equilibre,
-          libre: partie.libre,
-          traces,
-          lignes: partie.lignes.map((l) => ({ arrets: l.arrets, couleur: couleurLigne(l.mode, l.couleur) })),
-          adresse: window.location.host,
-        },
-        window.innerWidth < 1024 ? 'story' : 'paysage',
-        publication.titre,
-      ),
+    void fabrique.lancer(
+      quoi,
+      {
+        partie,
+        fin,
+        titre: publication.titre,
+        auteur: `par ${publication.auteur?.pseudo ?? 'un joueur'}`,
+        voyageurs: image.voyageurs,
+        contenu,
+        equilibre: image.equilibre,
+        adresse: window.location.host,
+      },
+      formatDeLEcran(),
     )
   }
+
+  const avis = fabrique.message ?? message ?? soutien.erreur ?? reprise.erreur
 
   return (
     <>
@@ -623,11 +617,21 @@ function Gestes({
                       ) : null}
                       <button
                         type="button"
-                        onClick={() => void telecharger()}
-                        className="flex min-h-11 items-center gap-2.5 rounded-xl px-3 text-left text-[14px] font-extrabold hover:bg-sable"
+                        disabled={fabrique.occupe}
+                        onClick={() => fabriquer('image')}
+                        className="flex min-h-11 items-center gap-2.5 rounded-xl px-3 text-left text-[14px] font-extrabold hover:bg-sable disabled:opacity-50"
                       >
                         <Icone nom="telecharger" taille={16} />
                         Télécharger l’image
+                      </button>
+                      <button
+                        type="button"
+                        disabled={fabrique.occupe}
+                        onClick={() => fabriquer('video')}
+                        className="flex min-h-11 items-center gap-2.5 rounded-xl px-3 text-left text-[14px] font-extrabold hover:bg-sable disabled:opacity-50"
+                      >
+                        <Icone nom="lecture" taille={16} />
+                        Télécharger la vidéo
                       </button>
                     </motion.div>
                   ) : null}
@@ -639,6 +643,11 @@ function Gestes({
         <p aria-live="polite" className="text-[13.5px] font-semibold text-gris empty:hidden">
           {avis ?? ''}
         </p>
+        {fabrique.envoyer ? (
+          <Bouton genre="rouge" icone="partager" onClick={fabrique.envoyer}>
+            Partager
+          </Bouton>
+        ) : null}
       </div>
     </>
   )
