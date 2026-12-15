@@ -179,9 +179,6 @@ export const compterReprise = (reseau: string) => appeler<{ ok: true }>('reprend
 export const signaler = (reseau: string, motif: Motif) => appeler<{ ok: true }>('signaler', { reseau, motif })
 export const retirer = (reseau: string) => appeler<{ ok: true }>('retirer', { reseau })
 
-/** Inscrit ce navigateur à l'accès anticipé : l'adresse du joueur part dans notre base, rattachée à sa clé. */
-export const inscrireAcces = (donnees: { email: string; profil?: string; ville: IdVille }) => appeler<{ ok: true }>('inscrire', donnees)
-
 /** Un bug ou une amélioration signalés depuis le jeu, avec de quoi les reproduire. */
 export interface Retour {
   type: 'bug' | 'amelioration'

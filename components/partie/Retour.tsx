@@ -4,7 +4,6 @@ import { clsx } from 'clsx'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react'
 
-import { useAdresseInscrite } from '@/lib/acces'
 import { mandatsJoues } from '@/lib/catalogue'
 import { communauteActive, envoyerRetour } from '@/lib/communaute'
 import { compacter } from '@/lib/partie'
@@ -13,7 +12,7 @@ import { useJeu } from '@/lib/store'
 import { Bouton, BoutonRond, Icone } from '../ui'
 
 /**
- * Le signalement d'un bug ou d'une amélioration, que les joueurs de l'accès anticipé s'engagent à nous faire. Le
+ * Le signalement d'un bug ou d'une amélioration, ouvert à tous les joueurs. Le
  * bouton est dans l'en-tête de la partie, dans son menu et au bilan ; la fenêtre joint au message l'écran où en
  * était le joueur, sa partie et son navigateur, pour qu'on puisse reproduire ce qu'il a vu.
  */
@@ -120,7 +119,6 @@ export function Retour() {
     () => ouvert,
     () => false,
   )
-  const adresse = useAdresseInscrite()
   const [type, setType] = useState<Type | null>(null)
   const [texte, setTexte] = useState('')
   const [envoi, setEnvoi] = useState(false)
@@ -168,7 +166,6 @@ export function Retour() {
   }
 
   const t = type ? TEXTES[type] : null
-  const precision = adresse ? ` S’il nous manque une précision, nous vous écrirons à ${adresse}.` : ''
 
   return (
     <AnimatePresence>
@@ -203,7 +200,7 @@ export function Retour() {
                   {t.merci}
                 </h2>
                 <p className="text-[15.5px] leading-relaxed text-gris">
-                  Il porte le numéro {numero}.{precision}
+                  Il porte le numéro {numero}. Nous lisons chaque signalement, mais nous ne pouvons plus promettre de délai pour le traiter.
                 </p>
                 <div className="flex flex-col gap-2 lg:flex-row">
                   <Bouton genre="rouge" icone="fleche" onClick={fermer} className="lg:w-[260px]">
@@ -274,7 +271,6 @@ export function Retour() {
                   <Icone nom="info" taille={18} epaisseur={2.2} className="mt-px shrink-0" />
                   <p>
                     Nous joignons l’écran où vous êtes, votre partie en cours et le nom de votre navigateur, pour voir ce que vous avez vu.
-                    {precision}
                   </p>
                 </div>
 

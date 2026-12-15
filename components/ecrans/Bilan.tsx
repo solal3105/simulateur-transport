@@ -4,7 +4,6 @@ import { AnimatePresence, motion } from 'motion/react'
 import Link from 'next/link'
 import { useCallback, useMemo, useState } from 'react'
 
-import { exigerAcces } from '@/lib/acces'
 import { libre as libreDuMandat } from '@/lib/budget'
 import { catalogueDe, debutMandat, finMandat, horizon, MANDATS_MAX, mandatsJoues } from '@/lib/catalogue'
 import { couleurOuverture } from '@/lib/couleurs'
@@ -61,19 +60,16 @@ export function Bilan({ partage, quitter }: { partage?: PartiePartagee; quitter?
   const fermerPublication = useCallback(() => setPublier(false), [])
   const [envoi, setEnvoi] = useState<string | null>(null)
 
-  // On quitte le réseau reçu sans toucher à la partie enregistrée du visiteur. Jouer demande d'être entré dans l'accès
-  // anticipé : l'écran d'entrée passe d'abord, une fois.
-  const quitterPartage = () =>
-    exigerAcces(() => {
-      if (!aUnePartie) jeu.commencer(ville.id, libre)
-      quitter?.()
-    }, ville.id)
-  const reprendre = () =>
-    exigerAcces(() => {
-      if (!partage) return
-      jeu.reprendre(partage)
-      quitter?.()
-    }, ville.id)
+  // On quitte le réseau reçu sans toucher à la partie enregistrée du visiteur.
+  const quitterPartage = () => {
+    if (!aUnePartie) jeu.commencer(ville.id, libre)
+    quitter?.()
+  }
+  const reprendre = () => {
+    if (!partage) return
+    jeu.reprendre(partage)
+    quitter?.()
+  }
 
   // Les projets du catalogue de ce réseau qui ont un tracé : ceux qu'on montre sur la carte et qu'on compte.
   const avecTrace = useMemo(() => catalogueDe(ville.id).filter((p) => p.trace), [ville])

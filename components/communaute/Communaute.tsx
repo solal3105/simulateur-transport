@@ -18,7 +18,6 @@ import { cascade } from '../anim'
 import { BarreSite } from '../BarreSite'
 import { useCouleursReseau } from '../couleurs'
 import { Bouton, BoutonLien, Icone, useChoixVisible } from '../ui'
-import { EntreeAcces } from '../ecrans/EntreeAcces'
 import { ApercuReseau, type Marges } from './Apercu'
 import { ActionsReseau } from './Gestes'
 
@@ -413,7 +412,6 @@ export function Communaute({ ville }: { ville: IdVille }) {
           </motion.div>
         )}
       </main>
-      <EntreeAcces />
     </div>
   )
 }

@@ -434,7 +434,6 @@ export async function imageAccueil(ville: Ville) {
       </div>
       <Rangee>
         <Pastille ville={ville}>{pourVosLignes(ville)}</Pastille>
-        <Pastille ville={ville}>Accès anticipé</Pastille>
       </Rangee>
     </Affiche>,
   )
@@ -456,7 +455,6 @@ export async function imageAccueilLyon() {
       </div>
       <Rangee>
         <Pastille ville={ville}>{pourVosLignes(ville)}</Pastille>
-        <Pastille ville={ville}>Accès anticipé</Pastille>
       </Rangee>
     </Affiche>,
   )

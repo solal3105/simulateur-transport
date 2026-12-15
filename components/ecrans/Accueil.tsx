@@ -5,7 +5,6 @@ import { motion, useReducedMotion } from 'motion/react'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
-import { exigerAcces, useAcces } from '@/lib/acces'
 import { libre } from '@/lib/budget'
 import { nombreProjets } from '@/lib/catalogue'
 import { enLettres } from '@/lib/format'
@@ -269,10 +268,6 @@ export function Accueil({ villeInitiale = 'lyon', partieEnCours }: { villeInitia
   const ici = enregistree?.ville === choix
   const reseauEnregistre = enregistree ? VILLES[enregistree.ville] : null
   const choisirMode = (libre: boolean) => (enregistree ? setEtape({ ville: choix, libre }) : commencer(choix, libre))
-  // Tant que le jeu est en accès anticipé, toute action qui mène à une partie passe d'abord, une fois, par l'écran
-  // d'entrée : l'adresse du joueur et son engagement à signaler bugs et améliorations.
-  const acces = useAcces()
-  const avecAcces = (action: () => void) => exigerAcces(action, choix)
 
   // L'adresse et le titre de l'onglet suivent la ville affichée. Le routeur remet le titre de la page
   // d'origine après un changement d'adresse : le titre est corrigé juste après.
@@ -375,14 +370,14 @@ export function Accueil({ villeInitiale = 'lyon', partieEnCours }: { villeInitia
                 genre="blanc"
                 icone="fleche"
                 taille="grand"
-                onClick={() => avecAcces(ici ? enregistree.reprendre : () => setEtape({ ville: choix }))}
+                onClick={ici ? enregistree.reprendre : () => setEtape({ ville: choix })}
                 className="w-full shrink-0 lg:w-[280px]"
               >
                 {ici ? (enregistree.terminee ? 'Revoir mon réseau' : 'Reprendre ma partie') : 'Commencer la partie'}
               </Bouton>
               <button
                 type="button"
-                onClick={() => avecAcces(ici ? () => setEtape({ ville: choix }) : enregistree.reprendre)}
+                onClick={ici ? () => setEtape({ ville: choix }) : enregistree.reprendre}
                 className="min-h-10 self-center text-[14px] font-extrabold underline decoration-white/50 underline-offset-3 hover:decoration-white lg:self-auto lg:text-left"
               >
                 {ici
@@ -398,23 +393,14 @@ export function Accueil({ villeInitiale = 'lyon', partieEnCours }: { villeInitia
                 genre="blanc"
                 icone="fleche"
                 taille="grand"
-                onClick={() => avecAcces(() => setEtape({ ville: choix }))}
+                onClick={() => setEtape({ ville: choix })}
                 className="w-full shrink-0 lg:w-[280px]"
               >
                 Commencer la partie
               </Bouton>
-              {acces ? (
-                <p className="text-center text-[13px] leading-snug font-semibold opacity-85 lg:text-left">
-                  Sans compte : votre partie reste dans ce navigateur.
-                </p>
-              ) : (
-                <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-[13px] leading-snug font-semibold lg:justify-start lg:text-left">
-                  <span className="rounded-full bg-white/20 px-2.5 py-1 text-[12px] font-black tracking-wide uppercase">
-                    Accès anticipé
-                  </span>
-                  Ouvert à tous : en échange, signalez-nous les bugs et les améliorations.
-                </p>
-              )}
+              <p className="text-center text-[13px] leading-snug font-semibold opacity-85 lg:text-left">
+                Sans compte : votre partie reste dans ce navigateur.
+              </p>
             </div>
           )}
         </motion.div>
@@ -431,6 +417,12 @@ export function Accueil({ villeInitiale = 'lyon', partieEnCours }: { villeInitia
             >
               Nouveautés
             </Link>
+            <a
+              href="https://github.com/solal3105/simulateur-transport"
+              className="flex min-h-10 items-center underline decoration-white/50 underline-offset-3 hover:decoration-white"
+            >
+              Code source
+            </a>
             <Link
               href="/mentions-legales"
               className="flex min-h-10 items-center underline decoration-white/50 underline-offset-3 hover:decoration-white"
