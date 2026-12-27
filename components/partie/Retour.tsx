@@ -200,7 +200,7 @@ export function Retour() {
                   {t.merci}
                 </h2>
                 <p className="text-[15.5px] leading-relaxed text-gris">
-                  Il porte le numéro {numero}. Nous lisons chaque signalement, mais nous ne pouvons plus promettre de délai pour le traiter.
+                  Il porte le numéro {numero}. Nous ne pouvons plus promettre de délai pour le traiter.
                 </p>
                 <div className="flex flex-col gap-2 lg:flex-row">
                   <Bouton genre="rouge" icone="fleche" onClick={fermer} className="lg:w-[260px]">
