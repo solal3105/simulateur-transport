@@ -406,6 +406,15 @@ export function Accueil({ villeInitiale = 'lyon', partieEnCours }: { villeInitia
         </motion.div>
 
         {choixMode || confirmer ? null : (
+          <motion.p variants={cascade.enfant} className="text-center text-[13.5px] leading-snug font-semibold opacity-90 lg:text-left">
+            Solal Gendrin, qui a créé le jeu, n’a plus le temps de le faire évoluer aussi souvent qu’au début. Le jeu reste en ligne, et son
+            code est libre : chacun peut le reprendre.{' '}
+            <Link href="/nouveautes" className="font-extrabold underline decoration-white/50 underline-offset-3 hover:decoration-white">
+              Lire l’annonce
+            </Link>
+          </motion.p>
+        )}
+        {choixMode || confirmer ? null : (
           <motion.nav
             variants={cascade.enfant}
             aria-label="Pour aller plus loin"

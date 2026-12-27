@@ -323,7 +323,6 @@ Deno.serve(async (req) => {
         const hier = new Date(Date.now() - 86_400_000).toISOString()
         const { count } = await base.from('retours').select('id', { count: 'exact', head: true }).eq('empreinte', cle).gte('cree_le', hier)
         if ((count ?? 0) >= 30) return refuser('Vous avez déjà envoyé trente signalements aujourd’hui. Merci, et revenez demain.', 429)
-        const { data: lien } = await base.from('cles').select('inscription').eq('empreinte', cle).maybeSingle()
         const { data, error } = await base
           .from('retours')
           .insert({
@@ -333,7 +332,6 @@ Deno.serve(async (req) => {
             partie: jsonBorne(corps.partie, 200_000),
             navigateur: texte(corps.navigateur, 300) || null,
             empreinte: cle,
-            inscription: lien?.inscription ?? null,
           })
           .select('id')
           .single()
