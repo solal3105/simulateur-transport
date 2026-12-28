@@ -66,7 +66,7 @@ Toulouse a été ouverte en premier : Tisséo publie la fréquentation de chaque
 
 Pendant la partie, le bouton « Bug ou amélioration » de l'en-tête, le menu et le bilan ouvrent le signalement (`components/partie/Retour.tsx`) : le joueur dit s'il s'agit d'un bug ou d'une amélioration et le décrit, et le message part dans la table `retours` avec l'écran où il était, sa partie au format des liens de partage, la taille de sa fenêtre et son navigateur. La colonne `statut` (nouveau, vu, corrigé, écarté) se change depuis le tableau de bord de Supabase, où l'on lit les signalements : le site ne peut ni les lire ni les écrire. Un navigateur envoie au plus trente signalements par jour.
 
-Jusqu'au 15 décembre 2026, le jeu demandait l'adresse électronique du joueur avant sa première partie, pendant un accès anticipé. Cet écran n'existe plus, et la fonction serveur n'accepte plus d'inscription.
+Jusqu'au 28 décembre 2026, le jeu demandait l'adresse électronique du joueur avant sa première partie, pendant un accès anticipé. Cet écran n'existe plus, et la fonction serveur n'accepte plus d'inscription.
 
 ## Côté technique
 

@@ -19,8 +19,8 @@ type Version = { iso: string; date: string; titre: string; texte: string; groupe
  */
 const VERSIONS: Version[] = [
   {
-    iso: '2026-12-15',
-    date: '15 décembre 2026',
+    iso: '2026-12-28',
+    date: '28 décembre 2026',
     titre: 'Le code du jeu est ouvert à tous, et le jeu ne demande plus d’adresse',
     texte:
       'Solal Gendrin, qui a créé Prochaine ligne, n’a plus le temps de le faire évoluer aussi souvent qu’au début. Le jeu reste en ligne, et son code est maintenant publié sous licence libre : chacun peut le reprendre, le corriger ou l’adapter à son réseau. Le bouton « Bug ou amélioration » reste dans le jeu, mais les signalements seront traités moins vite qu’avant.',

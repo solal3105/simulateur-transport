@@ -12,7 +12,7 @@ Les voyageurs d'une ligne tracée viennent d'une formule choisie par un moteur p
 
 ## Où en est le projet
 
-Je n'ai plus le temps de faire évoluer Prochaine ligne aussi souvent qu'au début. Le jeu reste en ligne, et j'ouvre son code pour que d'autres puissent le reprendre : corriger un chiffre, ajouter un projet, ouvrir un nouveau réseau ou héberger leur propre version. Je lis les propositions de modification et les signalements quand je le peux, sans promettre de délai. Depuis le 15 décembre 2026, le jeu ne demande plus d'adresse électronique pour commencer une partie.
+Je n'ai plus le temps de faire évoluer Prochaine ligne aussi souvent qu'au début. Le jeu reste en ligne, et j'ouvre son code pour que d'autres puissent le reprendre : corriger un chiffre, ajouter un projet, ouvrir un nouveau réseau ou héberger leur propre version. Je lis les propositions de modification et les signalements quand je le peux, sans promettre de délai. Depuis le 28 décembre 2026, le jeu ne demande plus d'adresse électronique pour commencer une partie.
 
 Pour proposer une modification, lisez `CONTRIBUTING.md`, puis ouvrez une demande de fusion sur GitHub. Pour une version à vous, la section « Ouvrir un autre réseau » décrit tout ce qui change d'une ville à l'autre, et `docs/communaute.md` explique comment brancher votre propre base Supabase, sans laquelle le jeu fonctionne aussi.
 

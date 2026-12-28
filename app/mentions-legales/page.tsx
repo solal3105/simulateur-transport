@@ -69,7 +69,7 @@ export default function Page() {
             signalez un bug ou une amélioration, et vous l’effacez en effaçant les données du site dans votre navigateur.
           </p>
           <p>
-            Pendant l’accès anticipé, jusqu’au 15 décembre 2026, nous demandions votre adresse électronique avant votre première partie.
+            Pendant l’accès anticipé, jusqu’au 28 décembre 2026, nous demandions votre adresse électronique avant votre première partie.
             Nous ne la demandons plus, et nous avons effacé toutes les adresses que nous avions reçues.
           </p>
           <p>
