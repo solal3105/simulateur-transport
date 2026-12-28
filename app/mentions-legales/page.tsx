@@ -132,8 +132,9 @@ export default function Page() {
               GitHub
             </a>
             . Vous pouvez les copier, les modifier, les adapter à une autre ville et les republier sans nous demander, à condition de citer
-            le projet et de publier vos modifications sous la même licence, y compris si vous mettez votre version en ligne. Les données
-            d’OpenStreetMap, de l’INSEE et de l’IGN restent sous leur propre licence.
+            le projet et de publier vos modifications sous la même licence, y compris si vous mettez votre version en ligne. Le nom «
+            Prochaine ligne » et son logo restent réservés : votre version doit porter un autre nom. Les données d’OpenStreetMap, de l’INSEE
+            et de l’IGN restent sous leur propre licence.
           </p>
         </Section>
       </div>

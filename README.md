@@ -14,7 +14,7 @@ Les voyageurs d'une ligne tracée viennent d'une formule choisie par un moteur p
 
 Je n'ai plus le temps de faire évoluer Prochaine ligne aussi souvent qu'au début. Le jeu reste en ligne, et j'ouvre son code pour que d'autres puissent le reprendre : corriger un chiffre, ajouter un projet, ouvrir un nouveau réseau ou héberger leur propre version. Je lis les propositions de modification et les signalements quand je le peux, sans promettre de délai. Depuis le 15 décembre 2026, le jeu ne demande plus d'adresse électronique pour commencer une partie.
 
-Pour proposer une modification, ouvrez une demande de fusion sur GitHub en expliquant ce qu'elle change pour le joueur et d'où viennent les chiffres. Pour une version à vous, la section « Ouvrir un autre réseau » décrit tout ce qui change d'une ville à l'autre, et `docs/communaute.md` explique comment brancher votre propre base Supabase, sans laquelle le jeu fonctionne aussi.
+Pour proposer une modification, lisez `CONTRIBUTING.md`, puis ouvrez une demande de fusion sur GitHub. Pour une version à vous, la section « Ouvrir un autre réseau » décrit tout ce qui change d'une ville à l'autre, et `docs/communaute.md` explique comment brancher votre propre base Supabase, sans laquelle le jeu fonctionne aussi.
 
 ## Lancer le site
 
@@ -59,4 +59,4 @@ Tout ce qui change d'un réseau à l'autre est décrit dans `lib/villes.ts` : so
 
 ## Licence
 
-Le code, les textes et les données élaborées pour le jeu sont publiés sous la licence GNU AGPL, version 3 : vous pouvez les copier, les modifier et mettre en ligne votre propre version, à condition de publier vos modifications sous la même licence. Les données d'OpenStreetMap, de l'INSEE et de l'IGN restent sous leur propre licence. Voir `LICENSE`.
+Le code, les textes et les données élaborées pour le jeu sont publiés sous la licence GNU AGPL, version 3 : vous pouvez les copier, les modifier et mettre en ligne votre propre version, à condition de publier vos modifications sous la même licence. Le nom « Prochaine ligne » et son logo ne sont pas sous licence libre : votre version doit porter un autre nom. Les données d'OpenStreetMap, de l'INSEE et de l'IGN restent sous leur propre licence. Voir `LICENSE`.

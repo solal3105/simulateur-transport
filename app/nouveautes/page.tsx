@@ -28,7 +28,7 @@ const VERSIONS: Version[] = [
       {
         titre: 'Nouveau',
         points: [
-          'Le code du jeu, ses catalogues de projets, ses budgets et son calcul des voyageurs sont publiés sur GitHub sous la licence libre AGPL. Vous pouvez les copier, les modifier et mettre en ligne votre propre version, pour une autre ville par exemple, à condition de publier vos modifications sous la même licence.',
+          'Le code du jeu, ses catalogues de projets, ses budgets et son calcul des voyageurs sont publiés sur GitHub sous la licence libre AGPL. Vous pouvez les copier, les modifier et mettre en ligne votre propre version, pour une autre ville par exemple, à condition de publier vos modifications sous la même licence et de lui donner un autre nom.',
         ],
       },
       {
@@ -335,7 +335,7 @@ export default function Page() {
           >
             <time
               dateTime={v.iso}
-              className="text-[13px] font-extrabold tracking-[0.06em] text-muet uppercase lg:sticky lg:top-8 lg:self-start lg:pt-1.5"
+              className="text-[13px] font-extrabold text-muet lg:sticky lg:top-8 lg:self-start lg:pt-1.5"
             >
               {v.date}
             </time>
@@ -349,7 +349,7 @@ export default function Page() {
               {v.groupes.map((g) => (
                 <section key={g.titre} aria-label={g.titre} className="flex flex-col gap-2.5">
                   <span
-                    className={`self-start rounded-full px-2.5 py-0.5 text-[12px] font-black tracking-[0.04em] uppercase ${PASTILLE[g.titre]}`}
+                    className={`self-start rounded-full px-2.5 py-0.5 text-[12px] font-black ${PASTILLE[g.titre]}`}
                   >
                     {g.titre}
                   </span>
