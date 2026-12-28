@@ -34,7 +34,7 @@ const VERSIONS: Version[] = [
       {
         titre: 'Retiré',
         points: [
-          'L’écran « Rejoignez l’accès anticipé » n’existe plus : vous commencez une partie sans laisser d’adresse électronique. Les adresses reçues pendant l’accès anticipé ont été effacées.',
+          'L’écran « Rejoignez l’accès anticipé » n’existe plus : vous commencez une partie sans laisser d’adresse électronique. Les adresses reçues pendant l’accès anticipé vont être effacées.',
         ],
       },
     ],
@@ -333,10 +333,7 @@ export default function Page() {
             aria-labelledby={`version-${v.iso}`}
             className="grid gap-3 border-t border-trait py-8 first:border-t-0 first:pt-0 lg:grid-cols-[170px_1fr] lg:gap-8"
           >
-            <time
-              dateTime={v.iso}
-              className="text-[13px] font-extrabold text-muet lg:sticky lg:top-8 lg:self-start lg:pt-1.5"
-            >
+            <time dateTime={v.iso} className="text-[13px] font-extrabold text-muet lg:sticky lg:top-8 lg:self-start lg:pt-1.5">
               {v.date}
             </time>
             <div className="flex flex-col gap-5">
@@ -348,11 +345,7 @@ export default function Page() {
               </div>
               {v.groupes.map((g) => (
                 <section key={g.titre} aria-label={g.titre} className="flex flex-col gap-2.5">
-                  <span
-                    className={`self-start rounded-full px-2.5 py-0.5 text-[12px] font-black ${PASTILLE[g.titre]}`}
-                  >
-                    {g.titre}
-                  </span>
+                  <span className={`self-start rounded-full px-2.5 py-0.5 text-[12px] font-black ${PASTILLE[g.titre]}`}>{g.titre}</span>
                   <ul className="flex flex-col gap-2.5">
                     {g.points.map((p) => (
                       <li key={p} className="flex max-w-[66ch] gap-3 text-[15.5px] leading-relaxed">

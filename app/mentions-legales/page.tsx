@@ -70,7 +70,7 @@ export default function Page() {
           </p>
           <p>
             Pendant l’accès anticipé, jusqu’au 28 décembre 2026, nous demandions votre adresse électronique avant votre première partie.
-            Nous ne la demandons plus, et nous avons effacé toutes les adresses que nous avions reçues.
+            Nous ne la demandons plus, et nous effaçons toutes les adresses que nous avions reçues dans les jours qui viennent.
           </p>
           <p>
             Quand vous nous signalez un bug ou une amélioration, nous gardons votre message avec l’écran où vous étiez, votre partie en
