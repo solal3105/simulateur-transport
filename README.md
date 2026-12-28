@@ -10,6 +10,12 @@ En commençant une partie, le joueur choisit entre le vrai budget et le jeu libr
 
 Les voyageurs d'une ligne tracée viennent d'une formule choisie par un moteur parmi des dizaines de milliers, calées sur plus d'une centaine de lignes de près de trente villes françaises : voir `docs/modele.md`.
 
+## Où en est le projet
+
+Je n'ai plus le temps de faire évoluer Prochaine ligne aussi souvent qu'au début. Le jeu reste en ligne, et j'ouvre son code pour que d'autres puissent le reprendre : corriger un chiffre, ajouter un projet, ouvrir un nouveau réseau ou héberger leur propre version. Je lis les propositions de modification et les signalements quand je le peux, sans promettre de délai. Depuis le 28 décembre 2026, le jeu ne demande plus d'adresse électronique pour commencer une partie.
+
+Pour proposer une modification, lisez `CONTRIBUTING.md`, puis ouvrez une demande de fusion sur GitHub. Pour une version à vous, la section « Ouvrir un autre réseau » décrit tout ce qui change d'une ville à l'autre, et `docs/communaute.md` explique comment brancher votre propre base Supabase, sans laquelle le jeu fonctionne aussi.
+
 ## Lancer le site
 
 Il faut Node.js 20.9 ou plus récent.
@@ -53,4 +59,4 @@ Tout ce qui change d'un réseau à l'autre est décrit dans `lib/villes.ts` : so
 
 ## Licence
 
-Tous droits réservés : aucune réutilisation, même partielle, sans l'accord écrit de Solal Gendrin, à demander à solal.gendrin@gmail.com. Voir `LICENSE`.
+Le code, les textes et les données élaborées pour le jeu sont publiés sous la licence GNU AGPL, version 3 : vous pouvez les copier, les modifier et mettre en ligne votre propre version, à condition de publier vos modifications sous la même licence. Le nom « Prochaine ligne » et son logo ne sont pas sous licence libre : votre version doit porter un autre nom. Les données d'OpenStreetMap, de l'INSEE et de l'IGN restent sous leur propre licence. Voir `LICENSE`.

@@ -6,7 +6,6 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 
-import { exigerAcces } from '@/lib/acces'
 import { libre as libreDuMandat } from '@/lib/budget'
 import { catalogueDe, debutMandat, horizon, mandatsJoues, PROJETS } from '@/lib/catalogue'
 import { couleurOuverture } from '@/lib/couleurs'
@@ -278,12 +277,10 @@ export function PageReseau({ partie, publication }: { partie: PartiePartagee; pu
           <Bouton
             genre="contour"
             icone="fleche"
-            onClick={() =>
-              exigerAcces(() => {
-                if (!aUnePartie) jeu.commencer(ville.id, libre)
-                router.push(adresseAccueil(ville.id))
-              }, ville.id)
-            }
+            onClick={() => {
+              if (!aUnePartie) jeu.commencer(ville.id, libre)
+              router.push(adresseAccueil(ville.id))
+            }}
           >
             {aUnePartie ? 'Reprendre ma partie' : 'Commencer ma propre partie'}
           </Bouton>

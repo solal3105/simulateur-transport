@@ -19,6 +19,27 @@ type Version = { iso: string; date: string; titre: string; texte: string; groupe
  */
 const VERSIONS: Version[] = [
   {
+    iso: '2026-12-28',
+    date: '28 décembre 2026',
+    titre: 'Le code du jeu est ouvert à tous, et le jeu ne demande plus d’adresse',
+    texte:
+      'Solal Gendrin, qui a créé Prochaine ligne, n’a plus le temps de le faire évoluer aussi souvent qu’au début. Le jeu reste en ligne, et son code est maintenant publié sous licence libre : chacun peut le reprendre, le corriger ou l’adapter à son réseau. Le bouton « Bug ou amélioration » reste dans le jeu, mais les signalements seront traités moins vite qu’avant.',
+    groupes: [
+      {
+        titre: 'Nouveau',
+        points: [
+          'Le code du jeu, ses catalogues de projets, ses budgets et son calcul des voyageurs sont publiés sur GitHub sous la licence libre AGPL. Vous pouvez les copier, les modifier et mettre en ligne votre propre version, pour une autre ville par exemple, à condition de publier vos modifications sous la même licence et de lui donner un autre nom.',
+        ],
+      },
+      {
+        titre: 'Retiré',
+        points: [
+          'L’écran « Rejoignez l’accès anticipé » n’existe plus : vous commencez une partie sans laisser d’adresse électronique. Les adresses reçues pendant l’accès anticipé vont être effacées.',
+        ],
+      },
+    ],
+  },
+  {
     iso: '2026-10-05',
     date: '5 octobre 2026',
     titre: 'Le jeu s’appelle Prochaine ligne, et votre réseau a sa vidéo',
@@ -312,10 +333,7 @@ export default function Page() {
             aria-labelledby={`version-${v.iso}`}
             className="grid gap-3 border-t border-trait py-8 first:border-t-0 first:pt-0 lg:grid-cols-[170px_1fr] lg:gap-8"
           >
-            <time
-              dateTime={v.iso}
-              className="text-[13px] font-extrabold tracking-[0.06em] text-muet uppercase lg:sticky lg:top-8 lg:self-start lg:pt-1.5"
-            >
+            <time dateTime={v.iso} className="text-[13px] font-extrabold text-muet lg:sticky lg:top-8 lg:self-start lg:pt-1.5">
               {v.date}
             </time>
             <div className="flex flex-col gap-5">
@@ -327,11 +345,7 @@ export default function Page() {
               </div>
               {v.groupes.map((g) => (
                 <section key={g.titre} aria-label={g.titre} className="flex flex-col gap-2.5">
-                  <span
-                    className={`self-start rounded-full px-2.5 py-0.5 text-[12px] font-black tracking-[0.04em] uppercase ${PASTILLE[g.titre]}`}
-                  >
-                    {g.titre}
-                  </span>
+                  <span className={`self-start rounded-full px-2.5 py-0.5 text-[12px] font-black ${PASTILLE[g.titre]}`}>{g.titre}</span>
                   <ul className="flex flex-col gap-2.5">
                     {g.points.map((p) => (
                       <li key={p} className="flex max-w-[66ch] gap-3 text-[15.5px] leading-relaxed">

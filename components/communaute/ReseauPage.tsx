@@ -7,7 +7,6 @@ import { communauteActive, lireReseau } from '@/lib/communaute'
 import { lirePartie, type PartiePartagee } from '@/lib/lien'
 import { useJeu } from '@/lib/store'
 
-import { EntreeAcces } from '../ecrans/EntreeAcces'
 import { BoutonLien } from '../ui'
 import { EnteteCommunaute } from './Communaute'
 import { PageReseau } from './PageReseau'
@@ -54,12 +53,7 @@ export function ReseauPage({ id }: { id: string }) {
   }, [id])
 
   if (etat && typeof etat === 'object') {
-    return (
-      <>
-        <PageReseau partie={etat.partie} publication={etat.publication} />
-        <EntreeAcces />
-      </>
-    )
+    return <PageReseau partie={etat.partie} publication={etat.publication} />
   }
   return (
     <div className="min-h-dvh bg-[#faf9f7]">

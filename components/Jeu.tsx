@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useSyncExternalStore } from 'react'
 
-import { aAcces } from '@/lib/acces'
 import { chargerDonnees } from '@/lib/donnees'
 import { decoderPartie, type PartiePartagee } from '@/lib/lien'
 import { useJeu } from '@/lib/store'
@@ -10,7 +9,6 @@ import { adresseAccueil, VILLES, type IdVille } from '@/lib/villes'
 
 import { Accueil } from './ecrans/Accueil'
 import { Bilan } from './ecrans/Bilan'
-import { EntreeAcces } from './ecrans/EntreeAcces'
 import { FinMandat } from './ecrans/FinMandat'
 import { Partie } from './partie/Partie'
 import { Retour } from './partie/Retour'
@@ -46,9 +44,6 @@ export function Jeu({ ville }: { ville?: IdVille }) {
     const code = new URLSearchParams(window.location.hash.slice(1)).get('r')
     const lecture = code ? decoderPartie(code).then(setPartage) : Promise.resolve()
     Promise.all([Promise.resolve(useJeu.persist.rehydrate()), lecture]).then(() => {
-      // Sans l'entrée dans l'accès anticipé, une partie enregistrée ne s'ouvre pas : l'accueil passe devant, et
-      // demande l'adresse du joueur avant de la reprendre.
-      if (!aAcces() && useJeu.getState().ecran !== 'accueil') useJeu.getState().allerAccueil()
       setPret(true)
     })
   }, [])
@@ -100,9 +95,7 @@ export function Jeu({ ville }: { ville?: IdVille }) {
   return (
     <>
       {ecranAffiche()}
-      {/* L'écran d'entrée dans l'accès anticipé et le signalement d'un bug ou d'une amélioration s'ouvrent par-dessus
-          n'importe quel écran. */}
-      <EntreeAcces />
+      {/* Le signalement d'un bug ou d'une amélioration s'ouvre par-dessus n'importe quel écran. */}
       <Retour />
     </>
   )

@@ -5,7 +5,6 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
-import { exigerAcces } from '@/lib/acces'
 import { compterReprise, soutenir, soutiensLocaux, useProfilLocal, type ReseauPublie } from '@/lib/communaute'
 import { n } from '@/lib/format'
 import { lirePartie, type PartiePartagee } from '@/lib/lien'
@@ -64,12 +63,10 @@ export function useReprise(reseau: { id: string; titre: string; pseudo: string }
     try {
       const partie = await charger()
       if (!partie) throw new Error('Réseau illisible')
-      exigerAcces(() => {
-        useJeu.getState().reprendre(partie, reseau)
-        // Si le serveur ne répond pas, la partie commence quand même.
-        void compterReprise(reseau.id).catch(() => {})
-        router.push(adresseAccueil(partie.ville))
-      }, partie.ville)
+      useJeu.getState().reprendre(partie, reseau)
+      // Si le serveur ne répond pas, la partie commence quand même.
+      void compterReprise(reseau.id).catch(() => {})
+      router.push(adresseAccueil(partie.ville))
     } catch {
       setErreur('Nous n’arrivons pas à ouvrir ce réseau pour l’instant. Réessayez dans un instant.')
     } finally {
