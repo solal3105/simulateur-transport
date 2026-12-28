@@ -1,29 +1,3 @@
-Prochaine ligne
-Copyright (C) 2026 Solal Gendrin
-
-Ce programme, ses textes et les données élaborées pour lui (catalogues de projets, budgets et
-leviers de financement, coûts, modèle et formule de fréquentation, tracés, documents de méthode)
-sont publiés sous la licence GNU Affero General Public License, version 3, dont le texte suit.
-Toute version modifiée, y compris une version mise en ligne sur un site, doit donc être publiée
-avec son code source sous la même licence.
-
-Le nom et le logo ne sont pas couverts par cette licence. « Prochaine ligne », son logo et le
-nom de domaine tcl-2040.com restent la propriété de Solal Gendrin. Une version modifiée du jeu
-mise en ligne ou distribuée doit porter un autre nom et un autre logo, et peut indiquer qu'elle
-est tirée de Prochaine ligne.
-
-Les contributions envoyées à ce dépôt sont acceptées aux conditions décrites dans CONTRIBUTING.md :
-leur auteur les publie sous cette licence et autorise aussi Solal Gendrin à les distribuer sous
-d'autres conditions.
-
-Le projet s'appuie aussi sur le travail d'autres personnes, qui reste sous sa propre licence :
-les données d'OpenStreetMap (ODbL, contributeurs OpenStreetMap), de l'INSEE et de l'IGN (Licence
-Ouverte), de Wikidata (CC0), la police Figtree (SIL Open Font License) et les bibliothèques
-logicielles listées dans package.json. Les noms et marques des réseaux de transport cités
-appartiennent à leurs titulaires.
-
---------------------------------------------------------------------------------------------------
-
                     GNU AFFERO GENERAL PUBLIC LICENSE
                        Version 3, 19 November 2007
 
